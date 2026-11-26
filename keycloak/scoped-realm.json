@@ -1,0 +1,107 @@
+{
+  "realm": "scoped",
+  "enabled": true,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "scoped-sql-mcp",
+      "name": "scoped-sql-mcp (resource server)",
+      "description": "The MCP server. Only used as the token audience; it never logs anyone in.",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "scoped-cli",
+      "name": "scoped-sql-mcp CLI agent",
+      "description": "Public client for the CLI agent. Direct access grants are enabled for local tests only.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience scoped-sql-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "scoped-sql-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "sofie.lind",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sofie",
+      "lastName": "Lind",
+      "email": "sofie.lind@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "karen.vinther",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Karen",
+      "lastName": "Vinther",
+      "email": "karen.vinther@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "birgitte.krag",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Birgitte",
+      "lastName": "Krag",
+      "email": "birgitte.krag@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "outsider.test",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Outside",
+      "lastName": "Tester",
+      "email": "outsider.test@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

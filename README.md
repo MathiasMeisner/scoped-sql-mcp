@@ -15,14 +15,23 @@ Access control is enforced in the database (row-level security), not in the prom
 
 ## Run locally
 
-Requires Node 22+ and Docker.
+Requires Node 22+ and Docker. `db:up` starts Postgres (demo data) and Keycloak (test realm with users `sofie.lind`, `karen.vinther`, `birgitte.krag` and `outsider.test`, password `dev-only-password`).
 
 ```sh
 cp .env.example .env
 npm install
 npm run db:up
-npm run typecheck
+npm test
 ```
+
+Two ways to run the server:
+
+- **stdio** (`npm run mcp`, or open the repo in Claude Code, which picks up `.mcp.json`): the user is `DEV_USERNAME` from `.env`. For local exploration only, no login involved.
+- **HTTP** (`npm run serve`, `http://localhost:3100/mcp`): every request needs an OIDC access token for audience `scoped-sql-mcp`. The username comes from the token claim `OIDC_USERNAME_CLAIM`. The identity provider is configuration (`OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_USERNAME_CLAIM`), not code.
+
+The username claim must be one users cannot change themselves, and the same value employees are provisioned with. `preferred_username` is fine in the test realm, where username edits are off. `email` is not.
+
+**This is a development setup.** Passwords are public, Keycloak runs in dev mode, and the test client allows the password grant (used by the tests). All ports are bound to 127.0.0.1.
 
 ## How this was built
 

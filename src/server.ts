@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import pg from "pg";
 import { z } from "zod";
 import { runAs } from "./db/runAs.js";
+import { UserLimiter } from "./limiter.js";
 import type { Catalog } from "./sql/catalog.js";
 import { DEFAULT_MAX_ROWS, MAX_ROWS_CAP, runAgentQuery } from "./query.js";
 import { TABLES } from "./sql/validate.js";
@@ -43,7 +44,15 @@ function formatSchema(rows: SchemaRow[]): string {
   return out.join("\n").trim();
 }
 
-export function createServer(pool: pg.Pool, catalog: Catalog, username: string): McpServer {
+/** Shared default: one process-wide limiter, so the limit holds across MCP server instances. */
+const defaultLimiter = new UserLimiter(2);
+
+export function createServer(
+  pool: pg.Pool,
+  catalog: Catalog,
+  username: string,
+  limiter: UserLimiter = defaultLimiter,
+): McpServer {
   const server = new McpServer({ name: "scoped-sql-mcp", version: "0.1.0" });
 
   server.registerTool(
@@ -79,7 +88,13 @@ export function createServer(pool: pg.Pool, catalog: Catalog, username: string):
       },
     },
     async ({ sql, max_rows }) => {
-      const r = await runAgentQuery(pool, catalog, username, sql, max_rows ? { maxRows: max_rows } : {});
+      const r = await limiter.run(username, () =>
+        runAgentQuery(pool, catalog, username, sql, max_rows ? { maxRows: max_rows } : {}),
+      );
+      if (!r) {
+        const text = "Too many queries running for this user. Wait for the earlier ones to finish.";
+        return { content: [{ type: "text", text }], isError: true };
+      }
       if (!r.ok) return { content: [{ type: "text", text: r.error }], isError: true };
       return { content: [{ type: "text", text: JSON.stringify(r) }] };
     },

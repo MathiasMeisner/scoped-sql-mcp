@@ -14,7 +14,8 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
-    "mcp": "tsx src/stdio.ts"
+    "mcp": "tsx src/stdio.ts",
+    "serve": "tsx src/serve.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -27,6 +28,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "jose": "^6.2.18",
     "libpg-query": "^18.3.0",
     "pg": "^8.23.1",
     "pg-cursor": "^2.22.1",

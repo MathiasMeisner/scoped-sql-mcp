@@ -6,7 +6,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-scoped_owner}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-owner-password}
     ports:
-      - "${POSTGRES_PORT:-55432}:5432"
+      # Loopback only: dev passwords are public, and the owner role bypasses RLS.
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -17,6 +18,28 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    # Dev mode with an imported test realm (keycloak/scoped-realm.json). Not a production setup.
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: dev-only-admin-password
+      KC_HEALTH_ENABLED: "true"
+      # Fixed issuer, so tokens say the same "iss" whichever address they were fetched from.
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-58080}
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-58080}:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl. Ask the management port for readiness with bash's /dev/tcp.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
 
 volumes:
   pgdata:
