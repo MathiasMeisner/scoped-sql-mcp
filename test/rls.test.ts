@@ -195,7 +195,7 @@ describe("bypass attempts", () => {
 
   it("long queries are cancelled by the statement timeout", async () => {
     await expect(
-      runAs(reader, user, "select pg_sleep(2)", [], { timeoutMs: 200 }),
+      runAs(reader, user, "select count(*) from generate_series(1, 1e9)", [], { timeoutMs: 200 }),
     ).rejects.toThrow(/statement timeout/);
   });
 
@@ -264,6 +264,19 @@ describe("isolation between users (shared mcp_reader role)", () => {
     await expect(runAs(single, "birgitte.krag", "execute leftover")).rejects.toThrow(
       /does not exist/,
     );
+  });
+
+  // Found by the security reviewer: these were reachable through functional notation (t.f),
+  // which the validator did not see. Tested here without the validator: the grant is the barrier.
+  it.each([
+    ["ts_stat runs arbitrary SQL", "select * from ts_stat('select to_tsvector(rolname) from pg_roles')"],
+    ["query_to_xml runs arbitrary SQL", "select query_to_xml('select 1', true, false, '')"],
+    ["other sessions' query text", "select pg_stat_get_backend_activity(1)"],
+    ["table statistics", "select pg_stat_get_live_tuples('customers'::regclass)"],
+    ["table sizes", "select pg_relation_size('customers'::regclass)"],
+    ["sleep", "select pg_sleep(0.01)"],
+  ])("cannot call: %s", async (_name, sql) => {
+    await expect(runAs(reader, "sofie.lind", sql)).rejects.toThrow(/permission denied/);
   });
 
   it("temp file usage is capped", async () => {

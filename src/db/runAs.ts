@@ -10,21 +10,18 @@ export interface RunAsOptions {
 }
 
 /**
- * Run one SQL statement as a given user. Row access is decided by RLS in Postgres.
+ * Run fn inside a read-only transaction scoped to one user. Row access is decided by RLS.
  *
- * - Read-only transaction, always rolled back, then DISCARD ALL.
  * - Identity is set with SET LOCAL, so it ends with the transaction and never
  *   leaks to the next user of a pooled connection.
- * - Extended query protocol, so the statement cannot smuggle in a second one
- *   (the simple protocol, which pg uses when there are no parameters, allows "a; b").
+ * - Always rolled back, then DISCARD ALL.
  */
-export async function runAs<R extends pg.QueryResultRow = pg.QueryResultRow>(
+export async function withUser<T>(
   pool: pg.Pool,
   username: string,
-  sql: string,
-  params: unknown[] = [],
-  options: RunAsOptions = {},
-): Promise<pg.QueryResult<R>> {
+  options: { timeoutMs?: number },
+  fn: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
   if (!USERNAME.test(username)) {
     throw new Error("Invalid username");
   }
@@ -39,13 +36,7 @@ export async function runAs<R extends pg.QueryResultRow = pg.QueryResultRow>(
     // SET cannot take bind parameters. The username is validated above and escaped here.
     await client.query(`set local app.username = ${client.escapeLiteral(username)}`);
     await client.query(`set local statement_timeout = ${timeoutMs}`);
-    // queryMode exists at runtime (pg >= 8.12) but is missing from @types/pg.
-    const query: pg.QueryConfig & { queryMode: "extended" } = {
-      text: sql,
-      values: params,
-      queryMode: "extended",
-    };
-    return await client.query<R>(query);
+    return await fn(client);
   } finally {
     // Rollback ends the transaction. DISCARD ALL clears what survives it on a pooled
     // connection: session advisory locks, prepared statements, session-level settings.
@@ -59,4 +50,27 @@ export async function runAs<R extends pg.QueryResultRow = pg.QueryResultRow>(
     // Destroy the connection if it could not be returned to a clean state.
     client.release(!clean);
   }
+}
+
+/**
+ * Run one SQL statement as a given user (see withUser).
+ * Extended query protocol, so the statement cannot smuggle in a second one
+ * (the simple protocol, which pg uses when there are no parameters, allows "a; b").
+ */
+export async function runAs<R extends pg.QueryResultRow = pg.QueryResultRow>(
+  pool: pg.Pool,
+  username: string,
+  sql: string,
+  params: unknown[] = [],
+  options: RunAsOptions = {},
+): Promise<pg.QueryResult<R>> {
+  return withUser(pool, username, options, (client) => {
+    // queryMode exists at runtime (pg >= 8.12) but is missing from @types/pg.
+    const query: pg.QueryConfig & { queryMode: "extended" } = {
+      text: sql,
+      values: params,
+      queryMode: "extended",
+    };
+    return client.query<R>(query);
+  });
 }

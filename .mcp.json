@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "scoped-sql": {
+      "command": "npx",
+      "args": ["tsx", "src/stdio.ts"]
+    }
+  }
+}
