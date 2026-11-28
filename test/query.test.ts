@@ -83,7 +83,9 @@ describe("runAgentQuery", () => {
   it("survives the 560 MB value that used to crash the process", async () => {
     const r = await runAgentQuery(reader, user, hugeRow(560_000));
     expect(r.ok).toBe(false);
-  }, 30_000);
+    // ~10 s alone. Failed once in four full runs with 30 s, probably under parallel load
+    // (cause not confirmed). 60 s gives room without hiding a real hang.
+  }, 60_000);
 
   it("handles a trailing line comment and semicolon", async () => {
     const r = await runAgentQuery(reader, user, "select 1 as a; -- done");

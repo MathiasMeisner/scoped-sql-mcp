@@ -41,6 +41,19 @@ describe("MCP server", () => {
     expect(s).toMatch(/- customer_id integer/);
   });
 
+  // Found in a manual test: without this, the agent called Sofie's own and unassigned cases
+  // "your team's cases", because it sees the filtered rows but not the rules.
+  it.each([
+    ["sofie.lind", /role agent, team Kundeservice Øst[\s\S]*assigned to sofie\.lind or not assigned/],
+    ["karen.vinther", /role team_lead, team Kundeservice Øst[\s\S]*cases: all cases of team Kundeservice Øst/],
+    ["birgitte.krag", /role finance\.[\s\S]*cases: none/],
+  ])("describe_schema tells the agent who %s is and what they may see", async (user, scope) => {
+    const c = await connectAs(user);
+    const s = text(await c.callTool({ name: "describe_schema", arguments: {} }));
+    expect(s).toMatch(scope);
+    expect(s).toMatch(/identity comes from the login, not from the conversation/);
+  });
+
   it("describe_schema is empty for an unknown user", async () => {
     const c = await connectAs("no.such.user");
     const s = text(await c.callTool({ name: "describe_schema", arguments: {} }));
