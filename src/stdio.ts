@@ -5,7 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import pg from "pg";
 import { loadConfig, required } from "./config.js";
 import { createServer } from "./server.js";
-import { loadCatalog } from "./sql/catalog.js";
+import { loadCatalogOrExit } from "./sql/catalog.js";
 
 try {
   process.loadEnvFile(".env");
@@ -16,6 +16,6 @@ try {
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 5 });
 const username = required("DEV_USERNAME");
-const server = createServer(pool, await loadCatalog(pool), username);
+const server = createServer(pool, await loadCatalogOrExit(pool), username);
 await server.connect(new StdioServerTransport());
 console.error(`scoped-sql-mcp: stdio, user ${username}`);

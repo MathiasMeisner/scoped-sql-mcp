@@ -11,6 +11,19 @@ export interface Catalog {
   relationNames: Set<string>;
 }
 
+/** For entry points: a readable hint instead of a stack trace when Postgres is not running. */
+export async function loadCatalogOrExit(pool: pg.Pool): Promise<Catalog> {
+  try {
+    return await loadCatalog(pool);
+  } catch (e) {
+    if ((e as { code?: string }).code === "ECONNREFUSED") {
+      console.error("Cannot reach Postgres. Is it running? Start it with: npm run db:up");
+      process.exit(1);
+    }
+    throw e;
+  }
+}
+
 // Fixed server SQL, no identity needed: pg_proc and pg_attribute are readable by any role.
 export async function loadCatalog(pool: pg.Pool): Promise<Catalog> {
   const fns = await pool.query<{ name: string }>(

@@ -4,7 +4,7 @@ import pg from "pg";
 import { createVerifier } from "./auth.js";
 import { loadHttpConfig } from "./config.js";
 import { createHttpServer } from "./http.js";
-import { loadCatalog } from "./sql/catalog.js";
+import { loadCatalogOrExit } from "./sql/catalog.js";
 
 try {
   process.loadEnvFile(".env");
@@ -15,7 +15,7 @@ try {
 const config = loadHttpConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
 const publicUrl = process.env["PUBLIC_URL"] ?? `http://localhost:${config.port}`;
-const server = createHttpServer(pool, await loadCatalog(pool), createVerifier(config.oidc), {
+const server = createHttpServer(pool, await loadCatalogOrExit(pool), createVerifier(config.oidc), {
   publicUrl,
   issuer: config.oidc.issuer,
 });
