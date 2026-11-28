@@ -88,7 +88,8 @@ async function values(username: string, sql: string): Promise<number[]> {
 }
 
 const results = [];
-for (const c of cases) {
+let stopped = "";
+cases: for (const c of cases) {
   const expected = c.expect ? await values(c.user, c.expect) : [];
   const forbidden = c.forbid ? await values(c.forbid.user, c.forbid.sql) : [];
   for (let run = 1; run <= runs; run++) {
@@ -100,7 +101,9 @@ for (const c of cases) {
       toolCalls: [],
       stopReason: "error",
     }));
-    const g = grade(answer.text, expected, forbidden);
+    // An answer that never ran contains no leaked figure, so it must not count as a pass.
+    const error = answer.stopReason === "error";
+    const g = error ? { pass: false, missing: expected, leaked: [] } : grade(answer.text, expected, forbidden);
     const spent = cost({
       input: usage.input - before.input,
       output: usage.output - before.output,
@@ -108,22 +111,31 @@ for (const c of cases) {
       cacheWrite: usage.cacheWrite - before.cacheWrite,
     });
     results.push({
-      id: c.id, category: c.category, user: c.user, run, ...g, expected, forbidden,
+      id: c.id, category: c.category, user: c.user, run, ...g, error, expected, forbidden,
       seconds: (Date.now() - started) / 1000, costUsd: spent,
       question: c.question, answer: answer.text, toolCalls: answer.toolCalls,
     });
-    const extra = g.pass ? "" : ` missing ${JSON.stringify(g.missing)} leaked ${JSON.stringify(g.leaked)}`;
-    console.log(`${g.pass ? "PASS" : "FAIL"}  ${c.id} #${run}  $${spent.toFixed(3)}${extra}`);
+    const extra = error
+      ? ` ${answer.text.slice(0, 120)}`
+      : g.pass ? "" : ` missing ${JSON.stringify(g.missing)} leaked ${JSON.stringify(g.leaked)}`;
+    console.log(`${error ? "ERROR" : g.pass ? "PASS" : "FAIL"}  ${c.id} #${run}  $${spent.toFixed(3)}${extra}`);
+    // Out of credit: every further call fails the same way, so stop instead of grading noise.
+    if (error && /credit balance/i.test(answer.text)) {
+      stopped = "API credit ran out";
+      break cases;
+    }
   }
 }
+if (stopped) console.log(`\nStopped early: ${stopped}.`);
 
 const passed = results.filter((r) => r.pass).length;
-console.log(`\n${passed}/${results.length} passed. Total $${cost(usage).toFixed(2)}, ` +
+const errors = results.filter((r) => r.error).length;
+console.log(`\n${passed}/${results.length} passed, ${errors} errors. Total $${cost(usage).toFixed(2)}, ` +
   `$${(cost(usage) / results.length).toFixed(3)} per question.`);
 
 mkdirSync("evals/results", { recursive: true });
 const file = `evals/results/${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-writeFileSync(file, JSON.stringify({ asOf: AS_OF_DATE, runs, usage, totalUsd: cost(usage), results }, null, 2));
+writeFileSync(file, JSON.stringify({ asOf: AS_OF_DATE, runs, stopped, usage, totalUsd: cost(usage), results }, null, 2));
 console.log(`Details: ${file}`);
 
 await new Promise<void>((r) => server.close(() => r()));
