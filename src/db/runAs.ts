@@ -36,6 +36,8 @@ export async function withUser<T>(
     // SET cannot take bind parameters. The username is validated above and escaped here.
     await client.query(`set local app.username = ${client.escapeLiteral(username)}`);
     await client.query(`set local statement_timeout = ${timeoutMs}`);
+    // Danish company: a literal like '2026-10-01' means Danish midnight, not UTC.
+    await client.query("set local timezone = 'Europe/Copenhagen'");
     return await fn(client);
   } finally {
     // Rollback ends the transaction. DISCARD ALL clears what survives it on a pooled

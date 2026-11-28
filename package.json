@@ -16,7 +16,8 @@
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "mcp": "tsx src/stdio.ts",
     "serve": "tsx src/serve.ts",
-    "agent": "tsx src/agent/cli.ts"
+    "agent": "tsx src/agent/cli.ts",
+    "eval": "tsx evals/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

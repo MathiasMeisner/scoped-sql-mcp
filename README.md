@@ -31,6 +31,8 @@ Two ways to run the server:
 
 - **CLI agent** (`npm run agent`, with `npm run serve` running): opens the browser to log in (authorization code with PKCE), then answers questions in plain language. Claude runs in this client and only gets the server's two tools; every call carries the logged-in user's token. Needs `ANTHROPIC_API_KEY`.
 
+- **Evals** (`npm run eval -- --runs 3`): asks the agent the questions in `evals/cases.ts` through the full chain (Keycloak token, HTTP server, real model) and grades each answer against figures computed in the database. Uses the real API, so it costs credit (about $0.03 per question with Claude Opus 5.5). Results land in `evals/results/`.
+
 The username claim must be one users cannot change themselves, and the same value employees are provisioned with. `preferred_username` is fine in the test realm, where username edits are off. `email` is not.
 
 **This is a development setup.** Passwords are public, Keycloak runs in dev mode, and the test client allows the password grant (used by the tests). All ports are bound to 127.0.0.1.

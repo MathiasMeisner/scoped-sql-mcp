@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "sourceMap": true
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "evals", "vitest.config.ts"]
 }

@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import pg from "pg";
 import { z } from "zod";
 import { runAs } from "./db/runAs.js";
+import { describeDefinitions } from "./definitions.js";
 import { UserLimiter } from "./limiter.js";
 import type { Catalog } from "./sql/catalog.js";
 import { DEFAULT_MAX_ROWS, MAX_ROWS_CAP, runAgentQuery } from "./query.js";
@@ -22,7 +23,8 @@ const SCHEMA_SQL = `
 // Who the login is. Found in a manual test: the agent only sees the rows that pass RLS, not
 // the rules, so it guessed what they covered and called Sofie's own cases "your team's cases".
 const WHOAMI_SQL = `
-  select e.username, e.full_name, e.role, t.name as team
+  select e.username, e.full_name, e.role, t.name as team,
+         (now() at time zone 'Europe/Copenhagen')::date::text as today
   from employees e left join teams t on t.id = e.team_id
   where e.id = app.my_employee_id()`;
 
@@ -31,6 +33,7 @@ interface Me {
   full_name: string;
   role: "agent" | "team_lead" | "finance";
   team: string | null;
+  today: string;
 }
 
 /** Plain-language version of the access rules in db/init/03_security.sql, per role. */
@@ -110,7 +113,9 @@ export function createServer(
         return { content: [{ type: "text", text: "No tables are visible to this user." }] };
       }
       const r = await runAs<SchemaRow>(pool, username, SCHEMA_SQL, [[...TABLES]]);
-      const text = `${describeScope(me)}\n\n${formatSchema(r.rows)}`;
+      // AS_OF_DATE pins "today" for frozen demo data and evals; otherwise the real date.
+      const today = process.env["AS_OF_DATE"] ?? me.today;
+      const text = [describeScope(me), describeDefinitions(today), formatSchema(r.rows)].join("\n\n");
       return { content: [{ type: "text", text }] };
     },
   );
