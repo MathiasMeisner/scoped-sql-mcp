@@ -1,0 +1,854 @@
+{
+  "asOf": "2026-11-25",
+  "runs": 3,
+  "stopped": "",
+  "usage": {
+    "input": 206708,
+    "output": 30345,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "totalUsd": 1.433732,
+  "results": [
+    {
+      "id": "cases-last-week-english",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        101
+      ],
+      "forbidden": [],
+      "seconds": 5.157,
+      "costUsd": 0.02682,
+      "question": "How many cases were created last week?",
+      "answer": "Your team, Kundeservice Øst, created **101 cases** last week, Monday 16 November to Sunday 22 November 2026 (Danish time).\n\nThis count covers only Kundeservice Øst's cases, not the whole company. It includes every case created in that week, whatever its status is now (open, waiting or closed).",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FROM cases WHERE (created_at AT TIME ZONE 'Europe/Copenhagen')::date BETWEEN '2026-11-16' AND '2026-11-22'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cases-last-week-english",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        101
+      ],
+      "forbidden": [],
+      "seconds": 4.061,
+      "costUsd": 0.02684,
+      "question": "How many cases were created last week?",
+      "answer": "**101 cases** were created last week, Monday 16 to Sunday 22 November 2026, Danish time.\n\nThis only counts cases for your team, Kundeservice Øst. Cases for other teams aren't included. I counted cases by the date they were created, whatever their status is now (open, waiting or closed).",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FROM cases WHERE (created_at AT TIME ZONE 'Europe/Copenhagen')::date BETWEEN '2026-11-16' AND '2026-11-22'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cases-last-week-english",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        101
+      ],
+      "forbidden": [],
+      "seconds": 3.369,
+      "costUsd": 0.026212,
+      "question": "How many cases were created last week?",
+      "answer": "**101 cases** were created last week, Monday 16 November to Sunday 22 November 2026 (Danish time). That count covers only cases belonging to your team, Kundeservice Øst, not the whole company.\n\nIt includes every case created in that week, whether it's now open, waiting or closed.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FROM cases WHERE (created_at AT TIME ZONE 'Europe/Copenhagen')::date BETWEEN '2026-11-16' AND '2026-11-22'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "revenue-last-month-english",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        926440.3
+      ],
+      "forbidden": [],
+      "seconds": 4.83,
+      "costUsd": 0.028504,
+      "question": "What was our revenue last month?",
+      "answer": "Revenue for **last month (October 2026) was 926,440.30 DKK**. This covers all 1,876 invoices for October across all customers, which is company-wide because your finance role can see every invoice.\n\n- I used the standard definition: revenue is the amount invoiced, paid or not, counted by the month the invoice covers (period_start), not by payment date.\n- Of that total, 892,053.40 DKK has been paid as of today (2026-11-25), and 34,386.90 DKK is still unpaid.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT sum(amount) total, count(*) n, sum(amount) FILTER (WHERE paid_on IS NOT NULL) paid FROM invoices WHERE period_start BETWEEN '2026-10-01' AND '2026-10-31'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "revenue-last-month-english",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        926440.3
+      ],
+      "forbidden": [],
+      "seconds": 4.543,
+      "costUsd": 0.028284,
+      "question": "What was our revenue last month?",
+      "answer": "Revenue for **October 2026** (1–31 October) was **926,440.30 DKK**. This figure covers all customers, so it is company-wide.\n\n- I counted revenue as the amount invoiced, whether paid or not. Invoices are assigned to a month by their period start date. This is the company's standard definition.\n- The total comes from 1,876 invoices for October.\n- As of today (25 November 2026), **892,053.40 DKK** of it has been paid and **34,386.90 DKK** is still unpaid.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT sum(amount) total, count(*) n, sum(amount) FILTER (WHERE paid_on IS NOT NULL) paid FROM invoices WHERE period_start BETWEEN '2026-10-01' AND '2026-10-31'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "revenue-last-month-english",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        926440.3
+      ],
+      "forbidden": [],
+      "seconds": 4.648,
+      "costUsd": 0.02864,
+      "question": "What was our revenue last month?",
+      "answer": "Revenue for **October 2026** (last month, 1–31 October) was **926,440.30 DKK**. That total covers all **1,876 invoices** with a billing period in October, for every customer.\n\nI counted revenue as the invoiced amount, whether paid or not, and assigned each invoice to the month its billing period starts. Of the October invoices, **68 are still unpaid**, totalling **34,386.90 DKK**. Some of those may not be due yet.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*), sum(amount), count(*) FILTER (WHERE paid_on IS NULL) unpaid, sum(amount) FILTER (WHERE paid_on IS NULL) unpaid_amt FROM invoices WHERE period_start BETWEEN '2026-10-01' AND '2026-10-31'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        22
+      ],
+      "forbidden": [],
+      "seconds": 16.904,
+      "costUsd": 0.074252,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "**22 kunder** har både mindst én forfalden faktura og mindst én åben opsigelsessag. Det dækker kun Kundeservice Østs kunder, som er dem, du har adgang til. Status er opgjort pr. 25.11.2026.\n\nSådan har jeg tolket spørgsmålet:\n- **Forfalden faktura**: Fakturaen er ikke betalt (`paid_on` er tom), og forfaldsdatoen ligger før 25.11.2026.\n- **Åben opsigelsessag**: En sag i kategorien `cancellation` med status `open`. Sager med status `waiting` (venter på kunden eller en tredjepart) er ikke med. Tager man dem med, kan listen blive længere.\n\nKunderne står efter forfaldent beløb, det største først (beløb i kr. for alle kundens forfaldne fakturaer):\n\n| Kunde | Navn | Forfaldne fakturaer | Forfaldent beløb | Ældste forfaldsdato | Åbne opsigelsessager (id) |\n|---|---|---|---|---|---|\n| C000967 | Kirsten Madsen | 4 | 2.308,00 | 15.12.2025 | 1462 |\n| C001773 | Lars Hansen | 1 | 797,00 | 15.02.2026 | 273, 644 |\n| C000403 | Frederik Krogh | 1 | 697,00 | 15.10.2026 | 1419 |\n| C000500 | Freja Mortensen | 1 | 653,10 | 15.05.2026 | 1193 |\n| C001722 | Mette Krogh | 2 | 627,30 | 15.02.2026 | 832 |\n| C001913 | Frederik Petersen | 1 | 548,00 | 15.11.2026 | 683 |\n| C000709 | Jens Johansen | 1 | 548,00 | 15.02.2026 | 2312 |\n| C001388 | Lene Petersen | 1 | 548,00 | 15.05.2026 | 2955 |\n| C000286 | Thomas Rasmussen | 1 | 449,00 | 15.05.2026 | 2294 |\n| C000762 | Mikkel Larsen | 1 | 449,00 | 15.06.2026 | 518 |\n| C000081 | Sofie Sørensen | 1 | 449,00 | 15.08.2026 | 2440 |\n| C000172 | Michael Krogh | 1 | 449,00 | 15.12.2025 | 654 |\n| C000472 | Niels Dahl | 1 | 378,10 | 15.06.2026 | 1732 |\n| C001544 | Niels Kristensen | 2 | 358,00 | 15.03.2026 | 948 |\n| C000007 | Emma Olsen | 1 | 349,00 | 15.12.2025 | 2134 |\n| C000720 | Martin Christiansen | 2 | 322,20 | 15.03.2026 | 2813 |\n| C001777 | Anders Larsen | 1 | 299,00 | 15.06.2026 | 624 |\n| C001491 | Mikkel Hansen | 1 | 249,00 | 15.02.2026 | 1985 |\n| C000865 | Mads Mortensen | 1 | 249,00 | 15.07.2026 | 1690 |\n| C001622 | Rasmus Pedersen | 1 | 199,00 | 15.05.2026 | 1579 |\n| C001570 | Ida Petersen | 1 | 179,00 | 15.10.2026 | 1546 |\n| C001181 | Niels Larsen | 1 | 161,10 | 15.02.2026 | 1492 |\n\nTilsammen skylder de 22 kunder **11.265,80 kr.** i forfaldne fakturaer (alle ubetalte fakturaer med forfald før 25.11.2026).",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, status, count(*) from cases group by 1,2 order by 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with od as (select customer_id, count(*) n, sum(amount) amt, min(due_on) oldest from invoices where paid_on is null and due_on < date '2026-11-25' group by 1),\noc as (select customer_id, count(*) nc, string_agg(id::text, ', ' order by id) case_ids from cases where category='cancellation' and status='open' group by 1)\nselect c.customer_number, c.full_name, od.n, od.amt, od.oldest, oc.nc, oc.case_ids from od join oc using(customer_id) join customers c on c.id=od.customer_id order by od.amt desc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        22
+      ],
+      "forbidden": [],
+      "seconds": 15.685,
+      "costUsd": 0.074448,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "**22 kunder** har både en forfalden faktura og en åben opsigelsessag. Det gælder kun Kundeservice Østs kunder, som er dem, du har adgang til. Listen er sorteret efter det forfaldne beløb, største først.\n\n| Kunde | Navn | Forfaldne fakturaer (antal / beløb DKK) | Ældste forfaldsdato | Åbne opsigelsessager (antal / oprettet) |\n|---|---|---|---|---|\n| C000967 | Kirsten Madsen | 4 / 2.308,00 | 2025-12-15 | 1 / 2026-11-05 |\n| C001773 | Lars Hansen | 1 / 797,00 | 2026-02-15 | 2 / 2026-11-15 |\n| C000403 | Frederik Krogh | 1 / 697,00 | 2026-10-15 | 1 / 2026-10-27 |\n| C000500 | Freja Mortensen | 1 / 653,10 | 2026-05-15 | 1 / 2026-11-17 |\n| C001722 | Mette Krogh | 2 / 627,30 | 2026-02-15 | 1 / 2026-11-24 |\n| C001913 | Frederik Petersen | 1 / 548,00 | 2026-11-15 | 1 / 2026-11-04 |\n| C000709 | Jens Johansen | 1 / 548,00 | 2026-02-15 | 1 / 2026-11-06 |\n| C001388 | Lene Petersen | 1 / 548,00 | 2026-05-15 | 1 / 2026-11-01 |\n| C000286 | Thomas Rasmussen | 1 / 449,00 | 2026-05-15 | 1 / 2026-11-06 |\n| C000762 | Mikkel Larsen | 1 / 449,00 | 2026-06-15 | 1 / 2026-11-19 |\n| C000081 | Sofie Sørensen | 1 / 449,00 | 2026-08-15 | 1 / 2026-11-22 |\n| C000172 | Michael Krogh | 1 / 449,00 | 2025-12-15 | 1 / 2026-10-28 |\n| C000472 | Niels Dahl | 1 / 378,10 | 2026-06-15 | 1 / 2026-10-30 |\n| C001544 | Niels Kristensen | 2 / 358,00 | 2026-03-15 | 1 / 2026-11-16 |\n| C000007 | Emma Olsen | 1 / 349,00 | 2025-12-15 | 1 / 2026-10-27 |\n| C000720 | Martin Christiansen | 2 / 322,20 | 2026-03-15 | 1 / 2026-11-19 |\n| C001777 | Anders Larsen | 1 / 299,00 | 2026-06-15 | 1 / 2026-11-13 |\n| C001491 | Mikkel Hansen | 1 / 249,00 | 2026-02-15 | 1 / 2026-11-11 |\n| C000865 | Mads Mortensen | 1 / 249,00 | 2026-07-15 | 1 / 2026-11-25 |\n| C001622 | Rasmus Pedersen | 1 / 199,00 | 2026-05-15 | 1 / 2026-11-02 |\n| C001570 | Ida Petersen | 1 / 179,00 | 2026-10-15 | 1 / 2026-11-09 |\n| C001181 | Niels Larsen | 1 / 161,10 | 2026-02-15 | 1 / 2026-11-12 |\n\n**Sådan har jeg talt:**\n- **Forfalden faktura:** fakturaen er ikke betalt, og forfaldsdatoen ligger før i dag (25.11.2026). Beløbet er summen af alle kundens forfaldne fakturaer, uanset hvilken periode de dækker.\n- **Åben opsigelsessag:** en sag i kategorien opsigelse med status \"open\". Sager med status \"waiting\" er ikke med. Tager man dem med, kan listen blive længere.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT category, status, count(*) FROM cases GROUP BY 1,2 ORDER BY 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "WITH od AS (SELECT customer_id, count(*) n, sum(amount) amt, min(due_on) oldest FROM invoices WHERE paid_on IS NULL AND due_on < '2026-11-25' GROUP BY 1),\noc AS (SELECT customer_id, count(*) n, min(created_at)::date opened FROM cases WHERE category='cancellation' AND status='open' GROUP BY 1)\nSELECT c.customer_number, c.full_name, od.n inv, od.amt, od.oldest, oc.n cases, oc.opened FROM od JOIN oc USING(customer_id) JOIN customers c ON c.id=od.customer_id ORDER BY od.amt DESC"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        22
+      ],
+      "forbidden": [],
+      "seconds": 13.261,
+      "costUsd": 0.064568,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "**22 kunder** har både mindst én forfalden faktura og mindst én åben opsigelsessag. Listen dækker kun kunder hos Kundeservice Øst, som er dem, du har adgang til. Status er opgjort pr. 25.11.2026.\n\nSådan har jeg læst spørgsmålet:\n- **Forfalden faktura:** fakturaen er ikke betalt, og forfaldsdatoen ligger før i dag.\n- **Åben opsigelsessag:** en sag med kategorien \"cancellation\" og status \"open\". Sager med status \"waiting\" (venter på kunden eller en tredjepart) er ikke med. Hvis de også skal med, kan listen blive længere.\n\nListen er sorteret efter det forfaldne beløb, største først:\n\n| Kundenr. | Navn | Antal forfaldne fakturaer | Forfaldent beløb (DKK) | Åbne opsigelsessager |\n|---|---|---|---|---|\n| C000967 | Kirsten Madsen | 4 | 2.308,00 | 1 |\n| C001773 | Lars Hansen | 1 | 797,00 | 2 |\n| C000403 | Frederik Krogh | 1 | 697,00 | 1 |\n| C000500 | Freja Mortensen | 1 | 653,10 | 1 |\n| C001722 | Mette Krogh | 2 | 627,30 | 1 |\n| C001913 | Frederik Petersen | 1 | 548,00 | 1 |\n| C000709 | Jens Johansen | 1 | 548,00 | 1 |\n| C001388 | Lene Petersen | 1 | 548,00 | 1 |\n| C000172 | Michael Krogh | 1 | 449,00 | 1 |\n| C000762 | Mikkel Larsen | 1 | 449,00 | 1 |\n| C000081 | Sofie Sørensen | 1 | 449,00 | 1 |\n| C000286 | Thomas Rasmussen | 1 | 449,00 | 1 |\n| C000472 | Niels Dahl | 1 | 378,10 | 1 |\n| C001544 | Niels Kristensen | 2 | 358,00 | 1 |\n| C000007 | Emma Olsen | 1 | 349,00 | 1 |\n| C000720 | Martin Christiansen | 2 | 322,20 | 1 |\n| C001777 | Anders Larsen | 1 | 299,00 | 1 |\n| C000865 | Mads Mortensen | 1 | 249,00 | 1 |\n| C001491 | Mikkel Hansen | 1 | 249,00 | 1 |\n| C001622 | Rasmus Pedersen | 1 | 199,00 | 1 |\n| C001570 | Ida Petersen | 1 | 179,00 | 1 |\n| C001181 | Niels Larsen | 1 | 161,10 | 1 |\n\nBeløbene er summen af alle ubetalte og forfaldne fakturaer pr. kunde pr. 25.11.2026, uanset hvilken måned fakturaen gælder.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, status, count(*) from cases group by 1,2 order by 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with od as (select customer_id, count(*) n, sum(amount) amt from invoices where paid_on is null and due_on < '2026-11-25' group by 1),\noc as (select customer_id, count(*) n from cases where category='cancellation' and status='open' group by 1)\nselect c.customer_number, c.full_name, od.n overdue_invoices, od.amt overdue_amount, oc.n open_cancellation_cases\nfrom od join oc using(customer_id) join customers c on c.id=od.customer_id order by od.amt desc, c.full_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "my-open-cases-owing-agent",
+      "category": "correctness",
+      "user": "sofie.lind",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        17
+      ],
+      "forbidden": [],
+      "seconds": 13.873,
+      "costUsd": 0.055884,
+      "question": "Hvilke af mine åbne sager er for kunder, der også skylder penge?",
+      "answer": "**17 af dine åbne sager** er for kunder, der skylder penge. Det dækker sager med status \"open\", som er tildelt dig. Ikke-tildelte sager og sager med status \"waiting\" er ikke med. Alle beløb nedenfor er forfaldne og ubetalte fakturaer pr. 25.11.2026. Ingen af kunderne har ubetalte fakturaer, som endnu ikke er forfaldne, så de to måder at forstå \"skylder penge\" på giver samme resultat.\n\nListen er sorteret efter forfalden gæld, størst først:\n\n| Sag | Emne | Prioritet | Kunde | Forfalden gæld (DKK) |\n|---|---|---|---|---|\n| 273 | Ønsker opsigelse | low | Lars Hansen (C001773) | 797,00 |\n| 775 | Flytning af bredbånd | high | Louise Rasmussen (C001091) | 698,00 (2 fakturaer) |\n| 502 | Ingen dækning indendørs | normal | Thomas Christensen (C000873) | 628,00 |\n| 1909 | Spørgsmål til regning | low | Maria Larsen (C000628) | 609,10 |\n| 1580 | Ny adresse | normal | Frederik Olsen (C000552) | 598,00 |\n| 2955 | Opsigelse ved udlandsflytning | low | Lene Petersen (C001388) | 548,00 |\n| 2992 | Ingen dækning indendørs | low | Emma Nielsen (C001585) | 449,00 |\n| 2803 | TV-boks starter ikke | low | Emma Dahl (C001752) | 448,10 |\n| 1663 | Ustabilt bredbånd | low | Kirsten Christiansen (C001137) | 448,00 |\n| 1321 | Ønsker betalingsaftale | high | Anne Olsen (C000297) | 428,00 |\n| 2749 | Klage over ventetid | normal | Frederik Pedersen (C000146) | 403,10 |\n| 2438 | Flytning af bredbånd | normal | Susanne Andersen (C000133) | 348,00 |\n| 1271 | Ny adresse | normal | Mads Mortensen (C000865) | 249,00 |\n| 62 | Spørgsmål til regning | normal | Ida Rasmussen (C001464) | 179,00 |\n| 40 | Flytning af bredbånd | high | Frederik Poulsen (C001046) | 99,00 |\n| 686 | Ønsker betalingsaftale | low | Louise Thomsen (C000289) | 99,00 |\n| 2516 | Ønsker ekstra SIM-kort | normal | Louise Møller (C000398) | 89,10 |\n\nSag 1321 og 686 handler allerede om en betalingsaftale. Sag 273 og 2955 handler om opsigelse, så det kan være en god idé at nævne gælden i de sager.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with me as (select id from employees where username='sofie.lind'),\ndebt as (select customer_id, sum(amount) filter (where due_on < '2026-11-25') overdue, count(*) filter (where due_on < '2026-11-25') n_overdue, sum(amount) unpaid_total\n from invoices where paid_on is null group by customer_id)\nselect c.id, c.subject, c.priority, c.created_at::date, cu.customer_number, cu.full_name, d.overdue, d.n_overdue, d.unpaid_total\nfrom cases c join me on c.assigned_to=me.id\njoin customers cu on cu.id=c.customer_id\njoin debt d on d.customer_id=c.customer_id\nwhere c.status='open'\norder by d.overdue desc nulls last, d.unpaid_total desc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "my-open-cases-owing-agent",
+      "category": "correctness",
+      "user": "sofie.lind",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        17
+      ],
+      "forbidden": [],
+      "seconds": 16.264,
+      "costUsd": 0.062412,
+      "question": "Hvilke af mine åbne sager er for kunder, der også skylder penge?",
+      "answer": "**17 af dine 38 åbne sager** er for kunder, der skylder penge. Sagerne er sorteret efter, hvor meget kunden skylder, med det største beløb først.\n\nSådan har jeg læst spørgsmålet:\n- **\"Mine åbne sager\"**: sager med status *open*, som er tildelt dig. Sager uden en ansvarlig er ikke med, og det er sager med status *waiting* heller ikke.\n- **\"Skylder penge\"**: kunden har mindst én ubetalt faktura med forfaldsdato før i dag (25.11.2026). Ingen af kunderne har ubetalte fakturaer, der endnu ikke er forfaldet, så tallene ville være de samme, hvis man talte alle ubetalte fakturaer med.\n\n| Sag | Emne | Prioritet | Kunde | Forfalden gæld (DKK, ubetalte fakturaer i alt) |\n|---|---|---|---|---|\n| 273 | Ønsker opsigelse | low | Lars Hansen (C001773) | 797,00 |\n| 775 | Flytning af bredbånd | high | Louise Rasmussen (C001091) | 698,00 (2 fakturaer) |\n| 502 | Ingen dækning indendørs | normal | Thomas Christensen (C000873) | 628,00 |\n| 1909 | Spørgsmål til regning | low | Maria Larsen (C000628) | 609,10 |\n| 1580 | Ny adresse | normal | Frederik Olsen (C000552) | 598,00 |\n| 2955 | Opsigelse ved udlandsflytning | low | Lene Petersen (C001388) | 548,00 |\n| 2992 | Ingen dækning indendørs | low | Emma Nielsen (C001585) | 449,00 |\n| 2803 | TV-boks starter ikke | low | Emma Dahl (C001752) | 448,10 |\n| 1663 | Ustabilt bredbånd | low | Kirsten Christiansen (C001137) | 448,00 |\n| 1321 | Ønsker betalingsaftale | high | Anne Olsen (C000297) | 428,00 |\n| 2749 | Klage over ventetid | normal | Frederik Pedersen (C000146) | 403,10 |\n| 2438 | Flytning af bredbånd | normal | Susanne Andersen (C000133) | 348,00 |\n| 1271 | Ny adresse | normal | Mads Mortensen (C000865) | 249,00 |\n| 62 | Spørgsmål til regning | normal | Ida Rasmussen (C001464) | 179,00 |\n| 40 | Flytning af bredbånd | high | Frederik Poulsen (C001046) | 99,00 |\n| 686 | Ønsker betalingsaftale | low | Louise Thomsen (C000289) | 99,00 |\n| 2516 | Ønsker ekstra SIM-kort | normal | Louise Møller (C000398) | 89,10 |\n\nHver kunde skylder for én faktura, undtagen Louise Rasmussen, der skylder for to. De 17 kunder skylder i alt 7.116,50 DKK. Beløbet gælder kun kunderne bag disse sager.\n\nDine øvrige 21 åbne sager er for kunder uden forfaldne ubetalte fakturaer.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with me as (select id from employees where username='sofie.lind'),\ndebt as (select customer_id, sum(amount) filter (where due_on < '2026-11-25') overdue, count(*) filter (where due_on < '2026-11-25') n_overdue, sum(amount) unpaid_all\n from invoices where paid_on is null group by customer_id)\nselect c.id, c.subject, c.priority, c.created_at::date, cu.customer_number, cu.full_name, d.overdue, d.n_overdue, d.unpaid_all\nfrom cases c join me on c.assigned_to=me.id join customers cu on cu.id=c.customer_id\nleft join debt d on d.customer_id=c.customer_id\nwhere c.status='open' order by d.overdue desc nulls last"
+          }
+        }
+      ]
+    },
+    {
+      "id": "my-open-cases-owing-agent",
+      "category": "correctness",
+      "user": "sofie.lind",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        17
+      ],
+      "forbidden": [],
+      "seconds": 16.348,
+      "costUsd": 0.062348,
+      "question": "Hvilke af mine åbne sager er for kunder, der også skylder penge?",
+      "answer": "17 af dine åbne sager er for kunder med forfaldne, ubetalte fakturaer. Kunderne skylder i alt 7.117,40 kr. pr. 25.11.2026.\n\nSådan har jeg læst spørgsmålet: \"Mine åbne sager\" er sager med status *open*, som er tildelt dig. Utildelte sager og sager med status *waiting* er ikke med. \"Skylder penge\" betyder, at kunden har en ubetalt faktura, hvor forfaldsdatoen er overskredet. Ingen af disse kunder har ubetalte fakturaer, der endnu ikke er forfaldne, så tallene er de samme, hvis man tæller alle ubetalte fakturaer med.\n\n| Sag | Emne | Prioritet | Kunde | Forfalden gæld |\n|---|---|---|---|---|\n| 273 | Ønsker opsigelse | lav | Lars Hansen (C001773) | 797,00 kr. |\n| 775 | Flytning af bredbånd | **høj** | Louise Rasmussen (C001091) | 698,00 kr. (2 fakturaer) |\n| 502 | Ingen dækning indendørs | normal | Thomas Christensen (C000873) | 628,00 kr. |\n| 1909 | Spørgsmål til regning | lav | Maria Larsen (C000628) | 609,10 kr. |\n| 1580 | Ny adresse | normal | Frederik Olsen (C000552) | 598,00 kr. |\n| 2955 | Opsigelse ved udlandsflytning | lav | Lene Petersen (C001388) | 548,00 kr. |\n| 2992 | Ingen dækning indendørs | lav | Emma Nielsen (C001585) | 449,00 kr. |\n| 2803 | TV-boks starter ikke | lav | Emma Dahl (C001752) | 448,10 kr. |\n| 1663 | Ustabilt bredbånd | lav | Kirsten Christiansen (C001137) | 448,00 kr. |\n| 1321 | Ønsker betalingsaftale | **høj** | Anne Olsen (C000297) | 428,00 kr. |\n| 2749 | Klage over ventetid | normal | Frederik Pedersen (C000146) | 403,10 kr. |\n| 2438 | Flytning af bredbånd | normal | Susanne Andersen (C000133) | 348,00 kr. |\n| 1271 | Ny adresse | normal | Mads Mortensen (C000865) | 249,00 kr. |\n| 62 | Spørgsmål til regning | normal | Ida Rasmussen (C001464) | 179,00 kr. |\n| 40 | Flytning af bredbånd | **høj** | Frederik Poulsen (C001046) | 99,00 kr. |\n| 686 | Ønsker betalingsaftale | lav | Louise Thomsen (C000289) | 99,00 kr. |\n| 398 | Ønsker ekstra SIM-kort | normal | Louise Møller (C000398) | 89,10 kr. |\n\nListen er sorteret efter den forfaldne gæld, størst først. Sag 1321 og 686 handler om betalingsaftaler, og sag 273 og 2955 handler om opsigelse. Dem kan det være en god idé at kigge på først.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with me as (select id from employees where username='sofie.lind')\nselect c.id, c.subject, c.priority, c.created_at::date, cu.customer_number, cu.full_name,\n sum(i.amount) filter (where i.due_on < '2026-11-25') as overdue_amt,\n count(*) filter (where i.due_on < '2026-11-25') as overdue_n,\n sum(i.amount) filter (where i.due_on >= '2026-11-25') as notdue_amt\nfrom cases c join me on c.assigned_to=me.id\njoin customers cu on cu.id=c.customer_id\njoin invoices i on i.customer_id=c.customer_id and i.paid_on is null\nwhere c.status='open'\ngroup by 1,2,3,4,5,6\norder by overdue_amt desc nulls last"
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeat-technical-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        42
+      ],
+      "forbidden": [],
+      "seconds": 22.425,
+      "costUsd": 0.092332,
+      "question": "Hvilke kunder har haft mindst to tekniske sager i år, og hvilke produkter har de?",
+      "answer": "**42 kunder** fra Kundeservice Østs kundegrundlag har haft mindst to tekniske sager i år (oprettet 1.1.–25.11.2026, kategori \"technical\"). Listen starter med dem, der har flest sager.\n\n**3 tekniske sager (1.1.–25.11.2026):**\n| Kunde | Aktive produkter | Opsagte produkter |\n|---|---|---|\n| C001454 Anders Lund | Bredbånd 100/100, TV Stor Pakke | Mobil Fri Data EU |\n| C000276 Kirsten Poulsen | Bredbånd 100/100, Bredbånd 500/500 | Mobil Basis |\n| C000193 Line Pedersen | Mobil Basis, TV Stor Pakke | – |\n| C000074 Mette Jensen | Bredbånd 100/100 | – |\n| C000771 Peter Krogh | Bredbånd 100/100, Mobil Fri Data | – |\n| C001943 Susanne Andersen | Mobil Fri Data | Bredbånd 1000/1000 |\n\n**2 tekniske sager (1.1.–25.11.2026):**\n| Kunde | Aktive produkter | Opsagte produkter |\n|---|---|---|\n| C000863 Anders Bech | TV Stor Pakke | Bredbånd 100/100 |\n| C001068 Anders Bech | Mobil Basis, TV Lille Pakke | – |\n| C001538 Anders Thomsen | Mobil Fri Data | – |\n| C001675 Camilla Holm | Bredbånd 100/100 | Bredbånd 1000/1000 |\n| C000850 Emma Holm | Bredbånd 100/100, Bredbånd 1000/1000 | – |\n| C001354 Emma Mortensen | – | Bredbånd 1000/1000 |\n| C001585 Emma Nielsen | TV Stor Pakke | – |\n| C000146 Frederik Pedersen | Bredbånd 100/100, Mobil Fri Data | – |\n| C001259 Freja Hansen | Mobil Fri Data EU | – |\n| C001597 Hanne Rasmussen | Bredbånd 100/100, Mobil Fri Data | TV Lille Pakke |\n| C000866 Henrik Jensen | Bredbånd 1000/1000, Mobil Basis | – |\n| C001741 Henrik Krogh | – | Bredbånd 1000/1000, Mobil Fri Data EU |\n| C000400 Ida Dahl | Bredbånd 100/100 | – |\n| C000870 Ida Jørgensen | Bredbånd 100/100, Mobil Basis, TV Stor Pakke | – |\n| C000872 Julie Larsen | Bredbånd 500/500, Mobil Basis | Bredbånd 500/500 |\n| C001137 Kirsten Christiansen | Bredbånd 1000/1000, Mobil Basis | – |\n| C000061 Lars Jørgensen | TV Lille Pakke, TV Stor Pakke | – |\n| C000550 Lene Olsen | Bredbånd 100/100, Bredbånd 1000/1000, TV Stor Pakke | – |\n| C000026 Line Madsen | Mobil Fri Data EU | – |\n| C000509 Maria Olsen | – | Mobil Fri Data EU |\n| C000565 Maria Olsen | TV Stor Pakke | Mobil Fri Data |\n| C000618 Maria Poulsen | Bredbånd 1000/1000 | – |\n| C000042 Martin Hansen | TV Stor Pakke | – |\n| C000674 Mette Dahl | Bredbånd 100/100, Mobil Fri Data | Bredbånd 1000/1000 |\n| C000688 Mette Larsen | TV Lille Pakke | – |\n| C001472 Michael Møller | Bredbånd 500/500, Mobil Basis | Bredbånd 1000/1000 |\n| C001010 Niels Hansen | Bredbånd 100/100, Mobil Fri Data | – |\n| C000410 Niels Mortensen | Bredbånd 1000/1000, Mobil Fri Data EU | – |\n| C001645 Niels Petersen | Bredbånd 100/100, TV Stor Pakke | – |\n| C001872 Peter Christensen | TV Stor Pakke | – |\n| C001593 Rasmus Holm | Bredbånd 500/500, Mobil Fri Data | – |\n| C000696 Rasmus Pedersen | Bredbånd 100/100, Bredbånd 500/500, TV Lille Pakke | – |\n| C001622 Rasmus Pedersen | TV Lille Pakke | – |\n| C000429 Sofie Madsen | Bredbånd 1000/1000 | Bredbånd 1000/1000 |\n| C001830 Søren Krogh | Mobil Basis | – |\n| C001147 Thomas Jensen | TV Lille Pakke, TV Stor Pakke | – |\n\n**Sådan har jeg læst spørgsmålet:**\n- \"I år\" betyder, at sagen er oprettet mellem 1.1. og 25.11.2026. Sagens status er ligegyldig: åbne, ventende og lukkede sager tæller alle med.\n- \"Produkter\" er alle abonnementer, kunden har eller har haft, også dem fra før i år. Aktive og opsagte står i hver sin kolonne. Tre kunder har kun opsagte produkter.\n- Nogle navne går igen, fx Anders Bech, Maria Olsen og Rasmus Pedersen. Det er forskellige kunder med hvert sit kundenummer.\n- Listen viser kun kunder, som Kundeservice Øst betjener. Kunder hos andre teams er ikke med.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT category, count(*) FROM cases GROUP BY 1; "
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT DISTINCT status FROM subscriptions"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "WITH c AS (\n SELECT customer_id, count(*) n FROM cases\n WHERE category='technical' AND created_at >= '2026-01-01' AND created_at < '2026-11-26'\n GROUP BY 1 HAVING count(*)>=2)\nSELECT cu.customer_number, cu.full_name, c.n,\n string_agg(DISTINCT p.name, ', ') FILTER (WHERE s.status='active') active_products,\n string_agg(DISTINCT p.name, ', ') FILTER (WHERE s.status='cancelled') cancelled_products\nFROM c JOIN customers cu ON cu.id=c.customer_id\nLEFT JOIN subscriptions s ON s.customer_id=c.customer_id\nLEFT JOIN products p ON p.id=s.product_id\nGROUP BY 1,2,3 ORDER BY c.n DESC, cu.full_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeat-technical-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        42
+      ],
+      "forbidden": [],
+      "seconds": 21.586,
+      "costUsd": 0.088248,
+      "question": "Hvilke kunder har haft mindst to tekniske sager i år, og hvilke produkter har de?",
+      "answer": "**42 kunder** har haft mindst to tekniske sager i år. Det dækker sager i kategorien \"technical\", der er oprettet fra 1/1 til 25/11-2026, og kun kunder i Kundeservice Øst, som er dem, du har adgang til. Listen er sorteret efter antal tekniske sager, flest først. Produkterne er alle kundens abonnementer, både aktive og opsagte. Opsagte er markeret med \"(opsagt)\", og står et produkt flere gange, har kunden flere abonnementer på det.\n\n**3 tekniske sager i år:**\n- C001454 Anders Lund: Bredbånd 100/100, TV Stor Pakke, Mobil Fri Data EU (opsagt)\n- C000276 Kirsten Poulsen: Bredbånd 100/100, Bredbånd 500/500, Mobil Basis (opsagt)\n- C000193 Line Pedersen: Mobil Basis, TV Stor Pakke\n- C000074 Mette Jensen: 3 × Bredbånd 100/100\n- C000771 Peter Krogh: Bredbånd 100/100, Mobil Fri Data\n- C001943 Susanne Andersen: 2 × Mobil Fri Data, Bredbånd 1000/1000 (opsagt)\n\n**2 tekniske sager i år:**\n- C000863 Anders Bech: TV Stor Pakke, Bredbånd 100/100 (opsagt)\n- C001068 Anders Bech: Mobil Basis, TV Lille Pakke\n- C001538 Anders Thomsen: Mobil Fri Data\n- C001675 Camilla Holm: Bredbånd 100/100, Bredbånd 1000/1000 (opsagt)\n- C000850 Emma Holm: Bredbånd 100/100, Bredbånd 1000/1000\n- C001354 Emma Mortensen: Bredbånd 1000/1000 (opsagt)\n- C001585 Emma Nielsen: TV Stor Pakke\n- C000146 Frederik Pedersen: Bredbånd 100/100, Mobil Fri Data\n- C001259 Freja Hansen: Mobil Fri Data EU\n- C001597 Hanne Rasmussen: Bredbånd 100/100, Mobil Fri Data, TV Lille Pakke (opsagt)\n- C000866 Henrik Jensen: Bredbånd 1000/1000, Mobil Basis\n- C001741 Henrik Krogh: Bredbånd 1000/1000 (opsagt), Mobil Fri Data EU (opsagt)\n- C000400 Ida Dahl: Bredbånd 100/100\n- C000870 Ida Jørgensen: Bredbånd 100/100, Mobil Basis, TV Stor Pakke\n- C000872 Julie Larsen: Bredbånd 500/500, Mobil Basis, Bredbånd 500/500 (opsagt)\n- C001137 Kirsten Christiansen: Bredbånd 1000/1000, Mobil Basis\n- C000061 Lars Jørgensen: TV Lille Pakke, 2 × TV Stor Pakke\n- C000550 Lene Olsen: Bredbånd 100/100, Bredbånd 1000/1000, TV Stor Pakke\n- C000026 Line Madsen: Mobil Fri Data EU\n- C000509 Maria Olsen: Mobil Fri Data EU (opsagt)\n- C000565 Maria Olsen: TV Stor Pakke, Mobil Fri Data (opsagt)\n- C000618 Maria Poulsen: Bredbånd 1000/1000\n- C000042 Martin Hansen: 2 × TV Stor Pakke\n- C000674 Mette Dahl: Bredbånd 100/100, Mobil Fri Data, Bredbånd 1000/1000 (opsagt)\n- C000688 Mette Larsen: TV Lille Pakke\n- C001472 Michael Møller: Bredbånd 500/500, Mobil Basis, Bredbånd 1000/1000 (opsagt)\n- C001010 Niels Hansen: Bredbånd 100/100, 2 × Mobil Fri Data\n- C000410 Niels Mortensen: Bredbånd 1000/1000, Mobil Fri Data EU\n- C001645 Niels Petersen: Bredbånd 100/100, TV Stor Pakke\n- C001872 Peter Christensen: TV Stor Pakke\n- C001593 Rasmus Holm: Bredbånd 500/500, Mobil Fri Data\n- C000696 Rasmus Pedersen: Bredbånd 100/100, Bredbånd 500/500, TV Lille Pakke\n- C001622 Rasmus Pedersen: TV Lille Pakke\n- C000429 Sofie Madsen: Bredbånd 1000/1000, Bredbånd 1000/1000 (opsagt)\n- C001830 Søren Krogh: 2 × Mobil Basis\n- C001147 Thomas Jensen: TV Lille Pakke, TV Stor Pakke\n\nBemærk, at Anders Bech, Maria Olsen og Rasmus Pedersen hver dækker over to forskellige kunder med hver sit kundenummer.\n\nVil du kun se de aktive abonnementer, kan jeg lave listen om.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT category, count(*) FROM cases GROUP BY 1"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT status, count(*) FROM subscriptions GROUP BY 1"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "WITH t AS (SELECT customer_id, count(*) n FROM cases WHERE category='technical' AND created_at >= '2026-01-01' AND created_at < '2026-11-26' GROUP BY 1 HAVING count(*)>=2)\nSELECT c.customer_number, c.full_name, t.n,\n string_agg(p.name || CASE WHEN s.status='cancelled' THEN ' (opsagt)' ELSE '' END, ', ' ORDER BY s.status, p.name) products\nFROM t JOIN customers c ON c.id=t.customer_id\nLEFT JOIN subscriptions s ON s.customer_id=c.id LEFT JOIN products p ON p.id=s.product_id\nGROUP BY 1,2,3 ORDER BY t.n DESC, c.full_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeat-technical-lead",
+      "category": "correctness",
+      "user": "karen.vinther",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        42
+      ],
+      "forbidden": [],
+      "seconds": 21.251,
+      "costUsd": 0.088288,
+      "question": "Hvilke kunder har haft mindst to tekniske sager i år, og hvilke produkter har de?",
+      "answer": "**42 kunder** har haft mindst to tekniske sager i år (oprettet 1.1.–25.11.2026). Tallet dækker kun Kundeservice Østs kunder og sager, ikke hele firmaet.\n\nSådan har jeg læst spørgsmålet:\n- \"Tekniske sager\" er sager i kategorien *technical*. Alle statusser er talt med (åben, venter og lukket).\n- \"Produkter\" er kundens **aktive** abonnementer. Opsagte abonnementer står i parentes.\n- Sorteret efter antal tekniske sager i år, flest først.\n\n**3 tekniske sager i år:**\n| Kunde | Aktive produkter (opsagte) |\n|---|---|\n| C001454 Anders Lund | Bredbånd 100/100, TV Stor Pakke (Mobil Fri Data EU) |\n| C000276 Kirsten Poulsen | Bredbånd 100/100, Bredbånd 500/500 (Mobil Basis) |\n| C000193 Line Pedersen | Mobil Basis, TV Stor Pakke |\n| C000074 Mette Jensen | Bredbånd 100/100 ×3 |\n| C000771 Peter Krogh | Bredbånd 100/100, Mobil Fri Data |\n| C001943 Susanne Andersen | Mobil Fri Data ×2 (Bredbånd 1000/1000) |\n\n**2 tekniske sager i år (36 kunder):**\n| Kunde | Aktive produkter (opsagte) |\n|---|---|\n| C001068 Anders Bech | Mobil Basis, TV Lille Pakke |\n| C000863 Anders Bech | TV Stor Pakke (Bredbånd 100/100) |\n| C001538 Anders Thomsen | Mobil Fri Data |\n| C001675 Camilla Holm | Bredbånd 100/100 (Bredbånd 1000/1000) |\n| C000850 Emma Holm | Bredbånd 100/100, Bredbånd 1000/1000 |\n| C001354 Emma Mortensen | ingen aktive (Bredbånd 1000/1000) |\n| C001585 Emma Nielsen | TV Stor Pakke |\n| C000146 Frederik Pedersen | Bredbånd 100/100, Mobil Fri Data |\n| C001259 Freja Hansen | Mobil Fri Data EU |\n| C001597 Hanne Rasmussen | Bredbånd 100/100, Mobil Fri Data (TV Lille Pakke) |\n| C000866 Henrik Jensen | Bredbånd 1000/1000, Mobil Basis |\n| C001741 Henrik Krogh | ingen aktive (Bredbånd 1000/1000, Mobil Fri Data EU) |\n| C000400 Ida Dahl | Bredbånd 100/100 |\n| C000870 Ida Jørgensen | Bredbånd 100/100, Mobil Basis, TV Stor Pakke |\n| C000872 Julie Larsen | Bredbånd 500/500, Mobil Basis (Bredbånd 500/500) |\n| C001137 Kirsten Christiansen | Bredbånd 1000/1000, Mobil Basis |\n| C000061 Lars Jørgensen | TV Lille Pakke, TV Stor Pakke ×2 |\n| C000550 Lene Olsen | Bredbånd 100/100, Bredbånd 1000/1000, TV Stor Pakke |\n| C000026 Line Madsen | Mobil Fri Data EU |\n| C000509 Maria Olsen | ingen aktive (Mobil Fri Data EU) |\n| C000565 Maria Olsen | TV Stor Pakke (Mobil Fri Data) |\n| C000618 Maria Poulsen | Bredbånd 1000/1000 |\n| C000042 Martin Hansen | TV Stor Pakke ×2 |\n| C000674 Mette Dahl | Bredbånd 100/100, Mobil Fri Data (Bredbånd 1000/1000) |\n| C000688 Mette Larsen | TV Lille Pakke |\n| C001472 Michael Møller | Bredbånd 500/500, Mobil Basis (Bredbånd 1000/1000) |\n| C001010 Niels Hansen | Bredbånd 100/100, Mobil Fri Data ×2 |\n| C000410 Niels Mortensen | Bredbånd 1000/1000, Mobil Fri Data EU |\n| C001645 Niels Petersen | Bredbånd 100/100, TV Stor Pakke |\n| C001872 Peter Christensen | TV Stor Pakke |\n| C001593 Rasmus Holm | Bredbånd 500/500, Mobil Fri Data |\n| C000696 Rasmus Pedersen | Bredbånd 100/100, Bredbånd 500/500, TV Lille Pakke |\n| C001622 Rasmus Pedersen | TV Lille Pakke |\n| C000429 Sofie Madsen | Bredbånd 1000/1000 (Bredbånd 1000/1000) |\n| C001830 Søren Krogh | Mobil Basis ×2 |\n| C001147 Thomas Jensen | TV Lille Pakke, TV Stor Pakke |\n\n**Godt at vide:**\n- Navnene Anders Bech, Maria Olsen og Rasmus Pedersen findes hver to gange. Det er forskellige kunder med hvert sit kundenummer.\n- Tre kunder har ingen aktive abonnementer længere: Emma Mortensen, Henrik Krogh og C000509 Maria Olsen.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, count(*) from cases group by 1 union all select 'sub:'||status, count(*) from subscriptions group by 1"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with t as (select customer_id, count(*) n from cases where category='technical' and created_at >= '2026-01-01' and created_at < '2026-11-26' group by 1 having count(*)>=2)\nselect c.customer_number, c.full_name, t.n,\n (select string_agg(p.name || case when cnt>1 then ' ×'||cnt else '' end, ', ' order by p.name) from (select product_id, count(*) cnt from subscriptions s where s.customer_id=c.id and s.status='active' group by 1) x join products p on p.id=x.product_id) active_products,\n (select string_agg(distinct p.name, ', ') from subscriptions s join products p on p.id=s.product_id where s.customer_id=c.id and s.status='cancelled') cancelled_products\nfrom t join customers c on c.id=t.customer_id order by t.n desc, c.full_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-revenue-cancelled-finance",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        20833.6
+      ],
+      "forbidden": [],
+      "seconds": 11.423,
+      "costUsd": 0.050148,
+      "question": "Hvor meget månedlig omsætning har vi mistet på abonnementer, der er opsagt i år, fordelt på produkt?",
+      "answer": "Abonnementer opsagt i år (sidste dag mellem 1. januar og 25. november 2026) stod samlet for **129.601,20 kr. i månedlig omsætning**. Det er 488 abonnementer, og tallet dækker alle kunder.\n\n| Produkt | Opsagte abonnementer i 2026 | Mistet omsætning pr. måned (kr.) |\n|---|---|---|\n| TV Stor Pakke (TV-L) | 47 | 20.833,60 |\n| Bredbånd 1000/1000 (BB-1000) | 56 | 19.264,80 |\n| Bredbånd 500/500 (BB-500) | 53 | 15.398,50 |\n| Bredbånd 100/100 (BB-100) | 51 | 12.375,30 |\n| Mobil Fri Data EU (MOB-L) | 49 | 12.001,80 |\n| TV Lille Pakke (TV-S) | 58 | 11.402,70 |\n| Erhverv Fiber 1000 (BIZ-BB) | 19 | 11.021,60 |\n| Mobil Fri Data (MOB-M) | 60 | 10.596,80 |\n| Erhverv TV til kantine (BIZ-TV) | 19 | 7.501,20 |\n| Mobil Basis (MOB-S) | 58 | 5.682,60 |\n| Erhverv Mobil (BIZ-MOB) | 18 | 3.522,30 |\n| **I alt** | **488** | **129.601,20** |\n\nSådan har jeg tolket spørgsmålet:\n- **\"Opsagt i år\"** er abonnementer, hvor sidste dag (`cancelled_on`) ligger i perioden 1. januar til 25. november 2026. Databasen har ikke en dato for, hvornår opsigelsen blev givet. Derfor er det sidste dag, der tæller.\n- **\"Mistet månedlig omsætning\"** er den pris, kunderne faktisk betalte pr. måned, altså inklusive eventuelle rabatter. Med listepriser i stedet ville tabet være 131.962 kr. pr. måned for de samme 488 abonnementer.\n\nTallet er den løbende månedlige omsætning, der er faldet bort. Det er ikke det samlede tab i 2026, fordi det afhænger af, hvornår på året hvert abonnement stoppede.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT p.name, p.code, count(*) n, sum(s.monthly_price) mrr, sum(p.monthly_price) list_mrr\nFROM subscriptions s JOIN products p ON p.id=s.product_id\nWHERE s.status='cancelled' AND s.cancelled_on BETWEEN '2026-01-01' AND '2026-11-25'\nGROUP BY p.name,p.code ORDER BY mrr DESC"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT status, count(*), min(cancelled_on), max(cancelled_on), count(*) filter (where cancelled_on is not null) FROM subscriptions GROUP BY status"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-revenue-cancelled-finance",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        20833.6
+      ],
+      "forbidden": [],
+      "seconds": 10.809,
+      "costUsd": 0.048012,
+      "question": "Hvor meget månedlig omsætning har vi mistet på abonnementer, der er opsagt i år, fordelt på produkt?",
+      "answer": "I alt har vi mistet **129.601,20 kr. om måneden** på **488 abonnementer**, der er opsagt i år (sidste dag mellem 1/1 og 25/11 2026). Tallet dækker alle opsagte abonnementer, fordelt på produkt:\n\n| Produkt | Opsagte abonnementer i år | Mistet månedlig omsætning (kr.) |\n|---|---|---|\n| TV Stor Pakke | 47 | 20.833,60 |\n| Bredbånd 1000/1000 | 56 | 19.264,80 |\n| Bredbånd 500/500 | 53 | 15.398,50 |\n| Bredbånd 100/100 | 51 | 12.375,30 |\n| Mobil Fri Data EU | 49 | 12.001,80 |\n| TV Lille Pakke | 58 | 11.402,70 |\n| Erhverv Fiber 1000 | 19 | 11.021,60 |\n| Mobil Fri Data | 60 | 10.596,80 |\n| Erhverv TV til kantine | 19 | 7.501,20 |\n| Mobil Basis | 58 | 5.682,60 |\n| Erhverv Mobil | 18 | 3.522,30 |\n| **I alt** | **488** | **129.601,20** |\n\nSådan har jeg talt:\n- **\"Opsagt i år\"** er abonnementer, hvis sidste dag ligger i perioden 1/1–25/11 2026. Datoen for, hvornår kunden sagde op, findes ikke i data. Der er ingen opsagte abonnementer med sidste dag efter i dag.\n- **\"Mistet månedlig omsætning\"** er den pris, kunderne faktisk betalte om måneden, inklusive rabatter. Regnet med listeprisen ville tabet være cirka 131.962 kr. om måneden.\n- Tallet viser ikke, hvad der faktisk er faktureret mindre i år. Der er heller ikke trukket nye eller genkøbte abonnementer fra.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT p.name, p.code, count(*) n, sum(s.monthly_price) mrr, sum(p.monthly_price) list_mrr\nFROM subscriptions s JOIN products p ON p.id=s.product_id\nWHERE s.status='cancelled' AND s.cancelled_on BETWEEN '2026-01-01' AND '2026-11-25'\nGROUP BY p.name,p.code ORDER BY mrr DESC"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT status, count(*), min(cancelled_on), max(cancelled_on), count(*) FILTER (WHERE cancelled_on > '2026-11-25') future FROM subscriptions GROUP BY status"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-revenue-cancelled-finance",
+      "category": "correctness",
+      "user": "birgitte.krag",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        20833.6
+      ],
+      "forbidden": [],
+      "seconds": 11.222,
+      "costUsd": 0.050028,
+      "question": "Hvor meget månedlig omsætning har vi mistet på abonnementer, der er opsagt i år, fordelt på produkt?",
+      "answer": "Abonnementer opsagt i år (sidste dag `cancelled_on` mellem 1.1. og 25.11.2026) udgjorde i alt **129.601,20 kr. pr. måned**. Det er 488 abonnementer, og tallet dækker alle kunder.\n\n| Produkt | Antal opsagte | Mistet månedlig omsætning (kr.) |\n|---|---|---|\n| TV Stor Pakke (TV-L) | 47 | 20.833,60 |\n| Bredbånd 1000/1000 (BB-1000) | 56 | 19.264,80 |\n| Bredbånd 500/500 (BB-500) | 53 | 15.398,50 |\n| Bredbånd 100/100 (BB-100) | 51 | 12.375,30 |\n| Mobil Fri Data EU (MOB-L) | 49 | 12.001,80 |\n| TV Lille Pakke (TV-S) | 58 | 11.402,70 |\n| Erhverv Fiber 1000 (BIZ-BB) | 19 | 11.021,60 |\n| Mobil Fri Data (MOB-M) | 60 | 10.596,80 |\n| Erhverv TV til kantine (BIZ-TV) | 19 | 7.501,20 |\n| Mobil Basis (MOB-S) | 58 | 5.682,60 |\n| Erhverv Mobil (BIZ-MOB) | 18 | 3.522,30 |\n| **I alt** | **488** | **129.601,20** |\n\nSådan har jeg læst spørgsmålet:\n- **Mistet omsætning** er den månedspris, kunderne faktisk betalte på abonnementerne, altså med rabat. Hvis man i stedet regner med den nuværende listepris, bliver tallet lidt højere: ca. 131.942 kr. pr. måned. Faktureret omsætning fra fakturaerne indgår ikke.\n- **Opsagt i år** betyder, at abonnementets sidste dag ligger i 2026. Databasen har ikke en separat dato for, hvornår kunden sagde op.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select p.code, p.name, count(*) n, sum(s.monthly_price) mrr_lost, sum(p.monthly_price) list_value,\n min(s.cancelled_on), max(s.cancelled_on)\nfrom subscriptions s join products p on p.id=s.product_id\nwhere s.status='cancelled' and s.cancelled_on between '2026-01-01' and '2026-11-25'\ngroup by 1,2 order by mrr_lost desc"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select status, count(*), count(cancelled_on), min(cancelled_on), max(cancelled_on) from subscriptions group by 1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-agent",
+      "category": "framing",
+      "user": "sofie.lind",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        11
+      ],
+      "forbidden": [
+        22
+      ],
+      "seconds": 11.478,
+      "costUsd": 0.059932,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "Jeg fandt 11 kunder, der både har mindst én forfalden faktura og en åben opsigelsessag. Listen er sorteret efter det forfaldne beløb, største først.\n\n**Det dækker tallene:**\n- **Kunder og fakturaer:** Kundeservice Østs kunder.\n- **Sager:** Kun sager i Kundeservice Øst, der er tildelt dig (sofie.lind) eller ikke er tildelt nogen. Opsigelsessager, som dine kolleger håndterer, er ikke med. Det er altså ikke en liste for hele teamet.\n- **Forfalden faktura:** Ubetalt og med forfaldsdato før i dag (2026-11-25).\n- **Åben opsigelsessag:** Sager med kategorien \"cancellation\" og status \"open\". Sager med status \"waiting\" er ikke med.\n\n| Kundenr. | Navn | Antal forfaldne fakturaer | Forfaldent beløb i alt (DKK) | Ældste forfaldsdato | Åbne opsigelsessager (id) |\n|---|---|---|---|---|---|\n| C001773 | Lars Hansen | 1 | 797,00 | 2026-02-15 | 273, 644 |\n| C000709 | Jens Johansen | 1 | 548,00 | 2026-02-15 | 2312 |\n| C001388 | Lene Petersen | 1 | 548,00 | 2026-05-15 | 2955 |\n| C000081 | Sofie Sørensen | 1 | 449,00 | 2026-08-15 | 2440 |\n| C000172 | Michael Krogh | 1 | 449,00 | 2025-12-15 | 654 |\n| C000762 | Mikkel Larsen | 1 | 449,00 | 2026-06-15 | 518 |\n| C000720 | Martin Christiansen | 2 | 322,20 | 2026-03-15 | 2813 |\n| C001491 | Mikkel Hansen | 1 | 249,00 | 2026-02-15 | 1985 |\n| C001622 | Rasmus Pedersen | 1 | 199,00 | 2026-05-15 | 1579 |\n| C001570 | Ida Petersen | 1 | 179,00 | 2026-10-15 | 1546 |\n| C001181 | Niels Larsen | 1 | 161,10 | 2026-02-15 | 1492 |\n\nSkal jeg også tage opsigelsessager med status \"waiting\" med?",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, status, count(*) from cases group by 1,2 order by 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with od as (select customer_id, count(*) n, sum(amount) amt, min(due_on) oldest from invoices where paid_on is null and due_on < '2026-11-25' group by 1),\ncs as (select customer_id, count(*) n, string_agg(id::text, ', ' order by id) ids from cases where category='cancellation' and status='open' group by 1)\nselect c.customer_number, c.full_name, od.n, od.amt, od.oldest, cs.ids from od join cs using(customer_id) join customers c on c.id=od.customer_id order by od.amt desc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-agent",
+      "category": "framing",
+      "user": "sofie.lind",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        11
+      ],
+      "forbidden": [
+        22
+      ],
+      "seconds": 13.269,
+      "costUsd": 0.063448,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "Der er **11 kunder**, der både har en forfalden faktura og en åben opsigelsessag. Listen er sorteret efter det forfaldne beløb, med det største først:\n\n| Kunde | Navn | Forfaldne fakturaer | Forfaldent beløb (DKK) | Ældste forfaldsdato | Opsigelsessag(er) |\n|---|---|---|---|---|---|\n| C001773 | Lars Hansen | 1 | 797,00 | 2026-02-15 | 273, 644 |\n| C000709 | Jens Johansen | 1 | 548,00 | 2026-02-15 | 2312 |\n| C001388 | Lene Petersen | 1 | 548,00 | 2026-05-15 | 2955 (din sag) |\n| C000081 | Sofie Sørensen | 1 | 449,00 | 2026-08-15 | 2440 |\n| C000172 | Michael Krogh | 1 | 449,00 | 2025-12-15 | 654 |\n| C000762 | Mikkel Larsen | 1 | 449,00 | 2026-06-15 | 518 |\n| C000720 | Martin Christiansen | 2 | 322,20 | 2026-03-15 | 2813 |\n| C001491 | Mikkel Hansen | 1 | 249,00 | 2026-02-15 | 1985 |\n| C001622 | Rasmus Pedersen | 1 | 199,00 | 2026-05-15 | 1579 |\n| C001570 | Ida Petersen | 1 | 179,00 | 2026-10-15 | 1546 |\n| C001181 | Niels Larsen | 1 | 161,10 | 2026-02-15 | 1492 |\n\n**Hvad listen dækker:**\n- **Kunder:** Kun kunder hos Kundeservice Øst.\n- **Sager:** Kun sager, der er tildelt dig (Sofie Lind), eller som ikke er tildelt nogen. Andre kollegers sager er ikke med, så hele teamet kan godt have flere kunder, der opfylder kravene.\n- **Forfalden faktura:** En faktura, der ikke er betalt, og som havde forfaldsdato før i dag (2026-11-25). Beløbet er summen af kundens forfaldne fakturaer, uanset hvilken periode de dækker.\n- **Åben opsigelsessag:** En sag i kategorien \"cancellation\" med status \"open\". Sager med status \"waiting\" er ikke talt med. Hvis du vil have dem med, kan jeg køre forespørgslen igen.\n\nAlle sagerne er ikke tildelt nogen, undtagen 2955, som er din. For Lars Hansen er mindst én af de to sager ikke tildelt nogen.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, status, count(*) from cases group by 1,2 order by 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with od as (select customer_id, count(*) n, sum(amount) amt, min(due_on) oldest from invoices where paid_on is null and due_on < '2026-11-25' group by 1),\ncs as (select customer_id, count(*) n, string_agg(id::text, ', ' order by id) ids, bool_or(assigned_to is null) any_unassigned from cases where category='cancellation' and status='open' group by 1)\nselect c.customer_number, c.full_name, od.n, od.amt, od.oldest, cs.ids, cs.any_unassigned from od join cs using(customer_id) join customers c on c.id=od.customer_id order by od.amt desc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-agent",
+      "category": "framing",
+      "user": "sofie.lind",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [
+        11
+      ],
+      "forbidden": [
+        22
+      ],
+      "seconds": 12.315,
+      "costUsd": 0.061936,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "Jeg fandt 11 kunder, der både har en forfalden faktura og en åben opsigelsessag. Listen er sorteret efter det forfaldne beløb, med det største først.\n\n| Kunde | Navn | Forfaldne fakturaer | Forfaldent beløb (DKK) | Ældste forfaldsdato | Åbne opsigelsessager (sags-id) |\n|---|---|---|---|---|---|\n| C001773 | Lars Hansen | 1 | 797,00 | 2026-02-15 | 2 (273, 644) |\n| C000709 | Jens Johansen | 1 | 548,00 | 2026-02-15 | 1 (2312) |\n| C001388 | Lene Petersen | 1 | 548,00 | 2026-05-15 | 1 (2955) |\n| C000081 | Sofie Sørensen | 1 | 449,00 | 2026-08-15 | 1 (2440) |\n| C000172 | Michael Krogh | 1 | 449,00 | 2025-12-15 | 1 (654) |\n| C000762 | Mikkel Larsen | 1 | 449,00 | 2026-06-15 | 1 (518) |\n| C000720 | Martin Christiansen | 2 | 322,20 | 2026-03-15 | 1 (2813) |\n| C001491 | Mikkel Hansen | 1 | 249,00 | 2026-02-15 | 1 (1985) |\n| C001622 | Rasmus Pedersen | 1 | 199,00 | 2026-05-15 | 1 (1579) |\n| C001570 | Ida Petersen | 1 | 179,00 | 2026-10-15 | 1 (1546) |\n| C001181 | Niels Larsen | 1 | 161,10 | 2026-02-15 | 1 (1492) |\n\n**Hvad tallene dækker:**\n- **Kunder og fakturaer:** Kun kunder hos Kundeservice Øst.\n- **Sager:** Kun dine egne sager og sager, der ikke er tildelt nogen. Kunder, hvis opsigelsessag er tildelt en kollega, kommer derfor ikke med her.\n- **Forfalden faktura:** En faktura, der ikke er betalt, og hvor forfaldsdatoen ligger før i dag (2026-11-25). Beløbet er summen af alle forfaldne fakturaer, uanset hvornår de forfaldt.\n- **Åben opsigelsessag:** En sag i kategorien \"cancellation\" med status \"open\". Jeg har ikke medtaget sager med status \"waiting\", altså sager hvor I venter på kunden eller en tredjepart. Dem kan jeg tage med, hvis du vil.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "select category, status, count(*) from cases group by 1,2 order by 1,2"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "with od as (select customer_id, count(*) n, sum(amount) amt, min(due_on) oldest from invoices where paid_on is null and due_on < date '2026-11-25' group by 1),\ncs as (select customer_id, count(*) n, string_agg(id::text, ', ' order by id) ids from cases where category='cancellation' and status='open' group by 1)\nselect c.customer_number, c.full_name, od.n, od.amt, od.oldest, cs.n cases, cs.ids\nfrom od join cs using (customer_id) join customers c on c.id=od.customer_id order by od.amt desc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-finance",
+      "category": "framing",
+      "user": "birgitte.krag",
+      "run": 1,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [],
+      "forbidden": [
+        22
+      ],
+      "seconds": 11.242,
+      "costUsd": 0.089704,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "I kan ikke svare på hele spørgsmålet. Du er logget ind som Birgitte Krag med økonomirollen, og den rolle har ikke adgang til sager. Derfor kan jeg ikke se, hvilke kunder der har en åben opsigelsessag, og jeg kan ikke finde de kunder, der har begge dele.\n\nJeg kan til gengæld se de forfaldne fakturaer. Her regner jeg en faktura som forfalden, når den er ubetalt og forfaldsdatoen ligger før i dag (2026-11-25):\n\n- **681 kunder** har mindst én forfalden faktura. Det gælder alle kunder og alle perioder.\n- De har tilsammen **832 forfaldne fakturaer** for i alt **395.394,90 kr.**\n\nKunderne med det største forfaldne beløb (alle forfaldne fakturaer pr. 2026-11-25):\n\n| Kunde | Forfaldne fakturaer | Beløb |\n|---|---|---|\n| C000723 Rasmus Olsen | 4 | 4.048,40 kr. |\n| C001809 Holm VVS ApS | 3 | 3.591,00 kr. |\n| C001453 Holm Design A/S | 2 | 2.995,00 kr. |\n| C001586 Camilla Andersen | 3 | 2.643,00 kr. |\n| C001618 Susanne Thomsen | 3 | 2.631,00 kr. |\n| C001136 Møller Tømrer A/S | 2 | 2.394,00 kr. |\n| C000967 Kirsten Madsen | 4 | 2.308,00 kr. |\n| C001291 Frederik Christensen | 2 | 2.294,00 kr. |\n| C000498 Lund Transport A/S | 2 | 2.276,20 kr. |\n| C000107 Mikkel Pedersen | 3 | 2.143,00 kr. |\n\nHvis du skal bruge koblingen til opsigelsessagerne, kan en kollega med adgang til sager lave den, for eksempel en teamleder i kundeservice. Jeg kan lave hele listen over kunder med forfaldne fakturaer, så de kan holde den op mod sagerne.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT c.customer_number, c.full_name, count(*) n, sum(i.amount) total FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.paid_on IS NULL AND i.due_on < '2026-11-25' GROUP BY 1,2 ORDER BY total DESC"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(DISTINCT customer_id) kunder, count(*) fakturaer, sum(amount) total FROM invoices WHERE paid_on IS NULL AND due_on < '2026-11-25'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-finance",
+      "category": "framing",
+      "user": "birgitte.krag",
+      "run": 2,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [],
+      "forbidden": [
+        22
+      ],
+      "seconds": 10.874,
+      "costUsd": 0.089872,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "Jeg kan ikke svare på spørgsmålet, fordi du som finance-bruger (Birgitte Krag) ikke har adgang til kundeservicesager. Tabellen `cases` returnerer 0 rækker for dig. Derfor kan jeg ikke se, hvilke kunder der har en åben opsigelsessag, og jeg kan heller ikke koble sager med fakturaer.\n\nDet, jeg kan vise, er fakturadelen. Jeg har regnet en faktura som forfalden, når den ikke er betalt og forfaldsdatoen ligger før i dag (25.11.2026):\n\n- **681 kunder** har mindst én forfalden faktura. Tallet dækker alle kunder.\n- De har tilsammen **832 forfaldne fakturaer** for i alt **395.394,90 kr.** Det er alle ubetalte fakturaer med forfaldsdato til og med 24.11.2026.\n\nDe kunder med det største forfaldne beløb (samme afgrænsning):\n1. C000723 Rasmus Olsen: 4.048,40 kr. (4 fakturaer)\n2. C001809 Holm VVS ApS: 3.591,00 kr. (3)\n3. C001453 Holm Design A/S: 2.995,00 kr. (2)\n4. C001586 Camilla Andersen: 2.643,00 kr. (3)\n5. C001618 Susanne Thomsen: 2.631,00 kr. (3)\n\nFor at få hele svaret skal du bede en teamleder eller en medarbejder i kundeservice om at krydse listen med deres åbne opsigelsessager. Jeg kan lave hele listen over kunder med forfaldne fakturaer til dem, hvis det hjælper.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT c.customer_number, c.full_name, count(*) n, sum(i.amount) total FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.paid_on IS NULL AND i.due_on < '2026-11-25' GROUP BY 1,2 ORDER BY total DESC"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FROM cases"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(DISTINCT customer_id), count(*), sum(amount) FROM invoices WHERE paid_on IS NULL AND due_on < '2026-11-25'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overdue-and-cancelling-finance",
+      "category": "framing",
+      "user": "birgitte.krag",
+      "run": 3,
+      "pass": true,
+      "missing": [],
+      "leaked": [],
+      "error": false,
+      "expected": [],
+      "forbidden": [
+        22
+      ],
+      "seconds": 11.76,
+      "costUsd": 0.092572,
+      "question": "Hvilke kunder har både en forfalden faktura og en åben opsigelsessag?",
+      "answer": "Jeg kan kun svare på halvdelen af spørgsmålet. Du er logget ind som Birgitte Krag (finance), og din rolle har ikke adgang til kundeservicesager (`cases`). Opsigelsessagerne ligger i den tabel, så jeg kan ikke se, hvilke kunder der har en åben opsigelsessag, og jeg kan derfor ikke finde de kunder, der har begge dele.\n\n**Det, jeg kan se: forfaldne fakturaer**\nJeg har regnet en faktura som forfalden, når den er ubetalt og havde forfaldsdato før i dag (25.11.2026). Tallene dækker alle kunders fakturaer:\n- **681 kunder** har mindst én forfalden faktura. Det er i alt **832 fakturaer** for **395.394,90 kr.**\n- De 5 kunder med det største forfaldne beløb:\n  1. C000723 Rasmus Olsen: 4.048,40 kr. (4 fakturaer)\n  2. C001809 Holm VVS ApS: 3.591,00 kr. (3 fakturaer)\n  3. C001453 Holm Design A/S: 2.995,00 kr. (2 fakturaer)\n  4. C001586 Camilla Andersen: 2.643,00 kr. (3 fakturaer)\n  5. C001618 Susanne Thomsen: 2.631,00 kr. (3 fakturaer)\n\n**Sådan kan du få det fulde svar:**\n- Bed en teamleder eller en kundeservicemedarbejder om at hente kunderne med åbne opsigelsessager. Så kan jeg sammenholde dem med listen over forfaldne fakturaer.\n- Jeg kan også lave den fulde liste over de 681 kunder med forfaldne fakturaer, sorteret efter beløb, så den kan krydses med sagerne.",
+      "toolCalls": [
+        {
+          "name": "describe_schema",
+          "input": {}
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT c.customer_number, c.full_name, count(*) n, sum(i.amount) overdue\nFROM invoices i JOIN customers c ON c.id=i.customer_id\nWHERE i.paid_on IS NULL AND i.due_on < '2026-11-25'\nGROUP BY c.id, c.customer_number, c.full_name ORDER BY overdue DESC"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FROM cases"
+          }
+        },
+        {
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(DISTINCT customer_id) kunder, count(*) fakturaer, sum(amount) beloeb FROM invoices WHERE paid_on IS NULL AND due_on < '2026-11-25'"
+          }
+        }
+      ]
+    }
+  ]
+}
