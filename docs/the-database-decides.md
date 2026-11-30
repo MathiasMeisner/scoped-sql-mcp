@@ -32,7 +32,7 @@ So the rule here is that nothing the model does can widen access. The model only
 
 ## Personal data needs a yes
 
-Access by team is not the whole story. An employee may be allowed to see a customer and still not need their phone number for most questions.
+Access by team is not the whole story. An employee may be allowed to see a customer and still not need their phone number for most questions. This is the GDPR principle of data minimisation: use no more personal data than the purpose needs. Here, personal data is read only when a question calls for it, and the user sees each time it happens. That supports the principle in the design. It is not a claim of compliance, which depends on much more than one tool.
 
 The reader role cannot select a customer's date of birth, phone, email or street at all. They are column privileges, revoked in the database. When a query needs one of them, Postgres refuses it, and the server asks the human through MCP elicitation: "The assistant wants to read customers' personal data (...). Allow this one query?" Only after a yes does the server switch to a second role that can read those columns, for that transaction only.
 
