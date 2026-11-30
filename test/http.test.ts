@@ -4,6 +4,7 @@
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createVerifier } from "../src/auth.js";
@@ -120,7 +121,74 @@ describe("MCP over HTTP with Keycloak tokens", () => {
     expect(await res.text()).not.toContain("abc.def.ghi");
   });
 
-  it("only allows POST (stateless server)", async () => {
+  it("a session belongs to the user who opened it", async () => {
+    const sofie = (await tokens("sofie.lind")).access_token;
+    const karen = (await tokens("karen.vinther")).access_token;
+    const transport = new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+      requestInit: { headers: { Authorization: `Bearer ${sofie}` } },
+    });
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(transport);
+    try {
+      const call = { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "run_query", arguments: { sql: "select 1" } } };
+      const headers = {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "mcp-session-id": transport.sessionId!,
+        "mcp-protocol-version": "2025-06-18",
+      };
+      // Karen's valid token with Sofie's session id: refused, same as an unknown session.
+      const hijack = await fetch(`${base}/mcp`, {
+        method: "POST",
+        headers: { ...headers, Authorization: `Bearer ${karen}` },
+        body: JSON.stringify(call),
+      });
+      expect(hijack.status).toBe(404);
+      const unknown = await fetch(`${base}/mcp`, {
+        method: "POST",
+        headers: { ...headers, Authorization: `Bearer ${sofie}`, "mcp-session-id": "00000000-0000-0000-0000-000000000000" },
+        body: JSON.stringify(call),
+      });
+      expect(unknown.status).toBe(404);
+    } finally {
+      await transport.terminateSession();
+      await client.close();
+    }
+  });
+
+  it("asks for approval over HTTP before reading personal data", async () => {
+    const t = (await tokens("sofie.lind")).access_token;
+    const asked: string[] = [];
+    const client = new Client({ name: "test", version: "0" }, { capabilities: { elicitation: {} } });
+    client.setRequestHandler(ElicitRequestSchema, async (req) => {
+      asked.push(req.params.message);
+      return { action: "accept" };
+    });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+        requestInit: { headers: { Authorization: `Bearer ${t}` } },
+      }),
+    );
+    try {
+      const r = await client.callTool({ name: "run_query", arguments: { sql: "select email from customers limit 1" } });
+      expect(r.isError).toBeFalsy();
+      expect(asked).toHaveLength(1);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("a request without a session must start one", async () => {
+    const t = (await tokens("sofie.lind")).access_token;
+    const res = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "run_query", arguments: { sql: "select 1" } } }),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("only allows POST and DELETE", async () => {
     const t = (await tokens("sofie.lind")).access_token;
     const res = await fetch(`${base}/mcp`, { method: "GET", headers: { Authorization: `Bearer ${t}` } });
     expect(res.status).toBe(405);

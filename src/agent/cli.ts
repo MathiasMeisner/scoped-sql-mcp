@@ -26,8 +26,13 @@ const tokens = await browserLogin(issuer, clientId, (url) => {
 const who = decodeJwt(tokens.access_token)["preferred_username"];
 console.log(`Logged in as ${String(who)}. Ask a question, or type "exit".\n`);
 
-const agent = createAgent({ mcpUrl, accessToken: tokenSource(issuer, clientId, tokens) });
 const rl = createInterface({ input: process.stdin, output: process.stdout });
+// The server asks this program, not the model, before a query reads personal data.
+const approve = async (message: string) => {
+  console.log(`\n${message}\n`);
+  return /^(y|yes|j|ja)$/i.test((await rl.question("Allow? (y/n) ")).trim());
+};
+const agent = createAgent({ mcpUrl, accessToken: tokenSource(issuer, clientId, tokens), approve });
 for (;;) {
   const question = (await rl.question("> ")).trim();
   if (question === "") continue;

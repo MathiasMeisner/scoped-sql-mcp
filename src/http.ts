@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { createServer as createHttp, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import type pg from "pg";
 import { AuthError, type TokenVerifier } from "./auth.js";
 import { createServer } from "./server.js";
@@ -14,10 +16,23 @@ export interface HttpOptions {
   issuer: string;
 }
 
+/** Sessions per user, so one user cannot fill memory with sessions. */
+const MAX_SESSIONS_PER_USER = 5;
+const SESSION_IDLE_MS = 10 * 60_000;
+
+interface Session {
+  transport: StreamableHTTPServerTransport;
+  username: string;
+  lastSeen: number;
+}
+
 /**
- * MCP over HTTP, stateless: every POST carries a bearer token, is verified on its own, and
- * gets a fresh MCP server bound to that user. No session state, so one user's identity can
- * never be reused for another request.
+ * MCP over HTTP. Every request carries a bearer token and is verified on its own.
+ *
+ * Sessions exist for one reason: approval. When a query reads personal data, the server asks
+ * the user mid-call, and the answer arrives as a separate request that must reach the same
+ * MCP server. A session is bound to the user who opened it, and every request in it must
+ * carry a valid token for that same user.
  */
 export function createHttpServer(
   pool: pg.Pool,
@@ -25,6 +40,7 @@ export function createHttpServer(
   verifier: TokenVerifier,
   options: HttpOptions,
 ): Server {
+  const sessions = new Map<string, Session>();
   const metadataUrl = `${options.publicUrl}/.well-known/oauth-protected-resource`;
   // RFC 9728: tells an MCP client which authorization server issues tokens for this server.
   const metadata = JSON.stringify({
@@ -68,9 +84,24 @@ export function createHttpServer(
       throw e;
     }
 
+    const sessionId = req.headers["mcp-session-id"];
+    const session = typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
+    if (sessionId !== undefined) {
+      // Unknown, expired or someone else's session: the same 404, so ids cannot be probed.
+      // Checked on every request, so a session never outlives the identity that opened it.
+      if (!session || session.username !== username) {
+        res.writeHead(404, { Connection: "close" }).end();
+        return;
+      }
+      session.lastSeen = Date.now();
+      if (req.method === "DELETE") {
+        await session.transport.handleRequest(req, res);
+        return;
+      }
+    }
     if (req.method !== "POST") {
-      // Stateless server: no SSE stream (GET) and no sessions to end (DELETE).
-      res.writeHead(405, { Allow: "POST", Connection: "close" }).end();
+      // No standalone SSE stream (GET): server messages only go out while a request is open.
+      res.writeHead(405, { Allow: "POST, DELETE", Connection: "close" }).end();
       return;
     }
 
@@ -89,18 +120,42 @@ export function createHttpServer(
       return;
     }
 
+    if (session) {
+      await session.transport.handleRequest(req, res, body);
+      return;
+    }
+    if (!isInitializeRequest(body)) {
+      res.writeHead(400, { "Content-Type": "application/json", Connection: "close" });
+      res.end(JSON.stringify({ error: "Start a session with initialize" }));
+      return;
+    }
+    if ([...sessions.values()].filter((s) => s.username === username).length >= MAX_SESSIONS_PER_USER) {
+      res.writeHead(429, { "Content-Type": "application/json", Connection: "close" });
+      res.end(JSON.stringify({ error: "Too many open sessions" }));
+      return;
+    }
+
     const server = createServer(pool, catalog, username);
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-      enableJsonResponse: true,
+    const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+      onsessioninitialized: (id) => {
+        sessions.set(id, { transport, username, lastSeen: Date.now() });
+      },
     });
-    res.on("close", () => {
-      void transport.close();
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
       void server.close();
-    });
+    };
     await server.connect(transport);
     await transport.handleRequest(req, res, body);
   }
+
+  // Idle sessions end on their own, so abandoned clients do not pile up in memory.
+  const sweep = setInterval(() => {
+    const cutoff = Date.now() - SESSION_IDLE_MS;
+    for (const s of sessions.values()) if (s.lastSeen < cutoff) void s.transport.close();
+  }, 60_000);
+  sweep.unref();
 
   const http = createHttp((req, res) => {
     handle(req, res).catch((e: unknown) => {
@@ -113,6 +168,7 @@ export function createHttpServer(
   // Bound slow clients (Node's defaults are 5 minutes).
   http.requestTimeout = 30_000;
   http.headersTimeout = 10_000;
+  http.on("close", () => clearInterval(sweep));
   return http;
 }
 

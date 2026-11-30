@@ -21,7 +21,7 @@ const types = {
 
 export type QueryResult =
   | { ok: true; columns: string[]; rows: unknown[][]; truncated: boolean; note?: string }
-  | { ok: false; error: string };
+  | { ok: false; error: string; needsApproval?: true };
 
 /**
  * The one path for agent SQL: validate, run as the user under RLS, cap the result.
@@ -33,7 +33,7 @@ export async function runAgentQuery(
   catalog: Catalog,
   username: string,
   sql: string,
-  options: { maxRows?: number } = {},
+  options: { maxRows?: number; personalData?: boolean } = {},
 ): Promise<QueryResult> {
   const maxRows = options.maxRows ?? DEFAULT_MAX_ROWS;
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > MAX_ROWS_CAP) {
@@ -60,9 +60,18 @@ export async function runAgentQuery(
   if (!w.ok) return { ok: false, error: `Query rejected after wrapping: ${w.reason}` };
 
   try {
-    return await withUser(pool, username, {}, (client) => readCapped(client, wrapped, maxRows));
+    return await withUser(pool, username, { personalData: options.personalData === true }, (client) =>
+      readCapped(client, wrapped, maxRows),
+    );
   } catch (e) {
     const message = (e as Error).message;
+    // The reader has no rights on the personal-data columns of customers (03_security.sql).
+    // Matches Postgres's English message. If the server language changed, no prompt would
+    // appear and the query would simply fail: closed, not open.
+    if ((e as { code?: string }).code === "42501" && /permission denied for table customers/.test(message)) {
+      if (options.personalData === true) return { ok: false, error: `Database error: ${message}` };
+      return { ok: false, error: "This query reads personal data.", needsApproval: true };
+    }
     const tooBig = /"row larger than \d+ KB: (\d+) bytes"/.exec(message);
     if (tooBig) {
       return {

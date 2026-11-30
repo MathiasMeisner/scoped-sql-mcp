@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { type MCPClientLike, mcpTools } from "@anthropic-ai/sdk/helpers/beta/mcp";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
 // The client side of the architecture: the LLM lives here, not in the server. It only gets
 // the server's two tools, and every tool call carries the user's own access token, so the
@@ -22,6 +23,12 @@ export interface AgentOptions {
   accessToken: () => Promise<string>;
   /** Injected in tests (fake API); defaults to credentials from the environment. */
   anthropic?: Anthropic;
+  /**
+   * Asks the human to approve a query that reads personal data. The server sends the
+   * question to this client, not to the model. Without it, the server treats every such
+   * query as declined.
+   */
+  approve?: (message: string) => Promise<boolean>;
 }
 
 export interface ToolCall {
@@ -46,12 +53,20 @@ export function createAgent(options: AgentOptions) {
     async ask(question: string): Promise<Answer> {
       // A fresh MCP connection per question, with a fresh token: tokens live 5 minutes and
       // the server is stateless, so nothing is lost.
-      const mcp = new Client({ name: "scoped-sql-agent", version: "0.1.0" });
-      await mcp.connect(
-        new StreamableHTTPClientTransport(new URL(options.mcpUrl), {
-          requestInit: { headers: { Authorization: `Bearer ${await options.accessToken()}` } },
-        }),
+      const approve = options.approve;
+      const mcp = new Client(
+        { name: "scoped-sql-agent", version: "0.1.0" },
+        approve ? { capabilities: { elicitation: {} } } : {},
       );
+      if (approve) {
+        mcp.setRequestHandler(ElicitRequestSchema, async (request) => ({
+          action: (await approve(request.params.message)) ? "accept" : "decline",
+        }));
+      }
+      const transport = new StreamableHTTPClientTransport(new URL(options.mcpUrl), {
+        requestInit: { headers: { Authorization: `Bearer ${await options.accessToken()}` } },
+      });
+      await mcp.connect(transport);
       try {
         const toolCalls: ToolCall[] = [];
         const { tools } = await mcp.listTools();
@@ -96,6 +111,8 @@ export function createAgent(options: AgentOptions) {
         history.push({ role: "user", content: question }, { role: "assistant", content: text });
         return { text, toolCalls, stopReason: message.stop_reason };
       } finally {
+        // End the server-side session now instead of leaving it to expire.
+        await transport.terminateSession().catch(() => {});
         await mcp.close();
       }
     },

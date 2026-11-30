@@ -16,10 +16,51 @@ let catalog: Catalog;
 beforeAll(async () => {
   catalog = await loadCatalog(reader);
 });
-const runAgentQuery = (pool: pg.Pool, username: string, sql: string, opts?: { maxRows?: number }) =>
-  run(pool, catalog, username, sql, opts);
+const runAgentQuery = (
+  pool: pg.Pool,
+  username: string,
+  sql: string,
+  opts?: { maxRows?: number; personalData?: boolean },
+) => run(pool, catalog, username, sql, opts);
 
 const user = "sofie.lind";
+
+describe("personal data (enforced by column privileges)", () => {
+  // Every way of reaching a personal-data column must stop at the database: by name, through
+  // a whole-row reference, or hidden in an expression the validator has no reason to flag.
+  it.each([
+    "select phone from customers",
+    "select * from customers",
+    "select c::text from customers c",
+    "select count(*) from customers where date_of_birth < '1960-01-01'",
+    "select full_name from customers order by email",
+    "select length(street) from customers",
+  ])("needs approval: %s", async (sql) => {
+    expect(await runAgentQuery(reader, user, sql)).toMatchObject({ ok: false, needsApproval: true });
+  });
+
+  it("a whole-row function is stopped too (here already by the validator)", async () => {
+    expect(await runAgentQuery(reader, user, "select to_jsonb(c) from customers c")).toMatchObject({ ok: false });
+  });
+
+  it("other columns of customers need no approval", async () => {
+    const r = await runAgentQuery(reader, user, "select customer_number, full_name, city from customers limit 1");
+    expect(r.ok).toBe(true);
+  });
+
+  it("once approved, the query runs and is still scoped by RLS", async () => {
+    const r = await runAgentQuery(reader, user, "select count(phone) from customers", { personalData: true });
+    const team = await owner.query<{ n: string }>(
+      `select count(*) as n from customers c join teams t on t.id = c.team_id where t.name = 'Kundeservice Øst'`,
+    );
+    expect(r.ok && Number(r.rows[0]![0])).toBe(Number(team.rows[0]!.n));
+  });
+
+  it("the agent's SQL cannot switch to the personal-data role itself", async () => {
+    const r = await runAgentQuery(reader, user, "select set_config('role', 'mcp_reader_pii', true)");
+    expect(r.ok).toBe(false);
+  });
+});
 
 describe("runAgentQuery", () => {
   it("returns columns and rows, still scoped by RLS", async () => {
@@ -58,8 +99,9 @@ describe("runAgentQuery", () => {
     // Wide rows, so the byte cap is hit before the row cap.
     const r = await runAgentQuery(
       reader,
-      "birgitte.krag",
-      "select i.*, c.*, s.* from invoices i join customers c on c.id = i.customer_id join subscriptions s on s.customer_id = c.id",
+      "karen.vinther",
+      "select k.*, k.description as d2, k.description as d3, c.customer_number, c.full_name, c.city " +
+        "from cases k join customers c on c.id = k.customer_id",
       { maxRows: 1000 },
     );
     expect(r.ok && r.note).toMatch(/larger than 256 KB/);

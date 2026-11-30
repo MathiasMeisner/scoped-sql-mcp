@@ -29,6 +29,8 @@ describe("eval grading", () => {
     expect(numbersIn("164.811,10 kr")).toContain(164811.1);
     expect(numbersIn("1 305 sager")).toContain(1305);
     expect(numbersIn("164,811.10 DKK")).toContain(164811.1);
+    // Found in an eval: a phone number after a country code was read as one large number.
+    expect(numbersIn("+45 36162265")).toContain(36162265);
   });
 
   it("passes on expected figures and fails on a leaked one", () => {

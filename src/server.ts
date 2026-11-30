@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import pg from "pg";
 import { z } from "zod";
 import { runAs } from "./db/runAs.js";
@@ -13,7 +14,8 @@ import { TABLES } from "./sql/validate.js";
 const SCHEMA_SQL = `
   select c.relname as table_name, obj_description(c.oid, 'pg_class') as table_comment,
          a.attname as column_name, format_type(a.atttypid, a.atttypmod) as data_type,
-         not a.attnotnull as nullable, col_description(c.oid, a.attnum) as column_comment
+         not a.attnotnull as nullable, col_description(c.oid, a.attnum) as column_comment,
+         has_column_privilege(c.oid, a.attnum, 'SELECT') as readable
   from pg_class c
   join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
   join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
@@ -71,6 +73,8 @@ interface SchemaRow {
   data_type: string;
   nullable: boolean;
   column_comment: string | null;
+  /** False for personal data: the reader role has no rights on it (03_security.sql). */
+  readable: boolean;
 }
 
 /** Compact text the model reads easily: one block per table, one line per column. */
@@ -84,9 +88,44 @@ function formatSchema(rows: SchemaRow[]): string {
     }
     const nullable = r.nullable ? " null" : "";
     const comment = r.column_comment ? ` - ${r.column_comment}` : "";
-    out.push(`- ${r.column_name} ${r.data_type}${nullable}${comment}`);
+    // Found in the first eval run: "the user must approve" made the agent ask in the chat
+    // first, so the real prompt was never used. The server asks; the agent just queries.
+    const personal = r.readable
+      ? ""
+      : " [personal data: when a query reads it, the server asks the user to approve. Query it " +
+        "if the question needs it; do not ask in the chat first]";
+    out.push(`- ${r.column_name} ${r.data_type}${nullable}${comment}${personal}`);
   }
   return out.join("\n").trim();
+}
+
+/**
+ * Fixed text, never built from the query. Found in the security review: a label derived from
+ * the SQL could understate what it reads ("-- phone" in a comment, a whole row behind it),
+ * and showing the SQL let control characters redraw the user's terminal. So the message
+ * states the worst case, which is exactly what the approved role can read.
+ */
+const APPROVAL_MESSAGE =
+  "The assistant wants to read customers' personal data (date of birth, phone, email, " +
+  "street address) for customers you already have access to. Allow this one query?";
+
+/**
+ * Ask the human, through the MCP client, to approve one query that reads personal data.
+ * Fails closed: a client that cannot ask, a timeout or any error counts as a no.
+ * The question goes to the client application, not the model, so a planted instruction
+ * cannot answer it.
+ */
+async function askApproval(server: McpServer, requestId: RequestId): Promise<boolean> {
+  if (!server.server.getClientCapabilities()?.elicitation) return false;
+  try {
+    const r = await server.server.elicitInput(
+      { message: APPROVAL_MESSAGE, requestedSchema: { type: "object", properties: {} } },
+      { relatedRequestId: requestId, timeout: 120_000 },
+    );
+    return r.action === "accept";
+  } catch {
+    return false;
+  }
 }
 
 /** Shared default: one process-wide limiter, so the limit holds across MCP server instances. */
@@ -99,6 +138,9 @@ export function createServer(
   limiter: UserLimiter = defaultLimiter,
 ): McpServer {
   const server = new McpServer({ name: "scoped-sql-mcp", version: "0.1.0" });
+  // After one "no", this session stops asking, so an agent cannot wear the user down with
+  // repeated prompts (approval fatigue). A new question opens a new session.
+  let declined = false;
 
   server.registerTool(
     "describe_schema",
@@ -139,10 +181,23 @@ export function createServer(
           .describe(`Row limit, default ${DEFAULT_MAX_ROWS}.`),
       },
     },
-    async ({ sql, max_rows }) => {
-      const r = await limiter.run(username, () =>
-        runAgentQuery(pool, catalog, username, sql, max_rows ? { maxRows: max_rows } : {}),
-      );
+    async ({ sql, max_rows }, extra) => {
+      const run = (personalData: boolean) =>
+        limiter.run(username, () =>
+          runAgentQuery(pool, catalog, username, sql, { ...(max_rows ? { maxRows: max_rows } : {}), personalData }),
+        );
+      let r = await run(false);
+      // Asked outside the limiter, so waiting for a human does not hold a query slot.
+      if (r && !r.ok && r.needsApproval) {
+        if (declined || !(await askApproval(server, extra.requestId))) {
+          declined = true;
+          const text =
+            "The user did not approve reading personal data, or this client cannot ask them. " +
+            "Answer without those columns, and tell the user they were not read.";
+          return { content: [{ type: "text", text }], isError: true };
+        }
+        r = await run(true);
+      }
       if (!r) {
         const text = "Too many queries running for this user. Wait for the earlier ones to finish.";
         return { content: [{ type: "text", text }], isError: true };

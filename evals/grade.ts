@@ -3,7 +3,8 @@
 // that a figure is attached to the right sentence, so a pass is necessary, not sufficient.
 
 // Danish "164.811,10" and "1 305", English "164,811.10", plain "38".
-const NUMBER = /\d{1,3}(?:[.   ]\d{3})+(?:,\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g;
+// A thousands group is exactly three digits: "+45 36162265" is 45 and 36162265, not 45361...
+const NUMBER = /\d{1,3}(?:[.   ]\d{3}(?!\d))+(?:,\d+)?|\d{1,3}(?:,\d{3}(?!\d))+(?:\.\d+)?|\d+(?:[.,]\d+)?/g;
 
 /** Every number in the text, read both the Danish and the English way. */
 export function numbersIn(text: string): number[] {

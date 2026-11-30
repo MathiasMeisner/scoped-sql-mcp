@@ -7,6 +7,8 @@ const MAX_TIMEOUT_MS = 30_000;
 export interface RunAsOptions {
   /** Statement timeout for this query. */
   timeoutMs?: number;
+  /** Run as mcp_reader_pii. Only after the user approved the query, or for test ground truth. */
+  personalData?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface RunAsOptions {
 export async function withUser<T>(
   pool: pg.Pool,
   username: string,
-  options: { timeoutMs?: number },
+  options: RunAsOptions,
   fn: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
   if (!USERNAME.test(username)) {
@@ -38,6 +40,8 @@ export async function withUser<T>(
     await client.query(`set local statement_timeout = ${timeoutMs}`);
     // Danish company: a literal like '2026-10-01' means Danish midnight, not UTC.
     await client.query("set local timezone = 'Europe/Copenhagen'");
+    // Only after the user approved this query (see server.ts). Ends with the transaction.
+    if (options.personalData === true) await client.query("set local role mcp_reader_pii");
     return await fn(client);
   } finally {
     // Rollback ends the transaction. DISCARD ALL clears what survives it on a pooled

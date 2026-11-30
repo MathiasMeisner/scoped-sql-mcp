@@ -96,6 +96,27 @@ revoke execute on all functions in schema app from public;
 alter default privileges revoke execute on functions from public;
 grant execute on all functions in schema app to mcp_reader;
 
+-- Personal data ------------------------------------------------------------------------------
+-- The reader cannot select a customer's date of birth, phone, email or street. A query that
+-- needs them runs as mcp_reader_pii, which the server switches to (SET LOCAL ROLE) only after
+-- the user approved that one query. Enforced here, so a mistake in the validator or a prompt
+-- cannot skip the approval. RLS policies apply to both roles alike.
+-- Whole-row references (select *, to_jsonb(c), c::text) need every column, so they fail too.
+-- Scope: customers' personal data. Staff names and work emails stay readable (colleagues are
+-- part of the job), and free text in cases may still mention personal details.
+
+revoke select on customers from mcp_reader;
+grant select (id, customer_number, full_name, postal_code, city, segment, team_id, created_at)
+  on customers to mcp_reader;
+
+create role mcp_reader_pii nologin noinherit nobypassrls;
+grant usage on schema app to mcp_reader_pii;
+grant select on teams, employees, products, customers, subscriptions, invoices, cases to mcp_reader_pii;
+grant execute on all functions in schema app to mcp_reader_pii;
+-- SET without INHERIT: the reader has none of these rights until it switches role. The agent
+-- cannot switch: SET is a separate statement, and set_config is revoked below.
+grant mcp_reader_pii to mcp_reader with inherit false, set true;
+
 -- Hardening --------------------------------------------------------------------------------
 
 -- Block identity spoofing from inside a query: SELECT set_config('app.username', ...)
