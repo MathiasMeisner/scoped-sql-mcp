@@ -1,12 +1,12 @@
 # How I work with an AI agent
 
-I built scoped-sql-mcp with Claude Code. The agent wrote almost all of the code. I decided what to build, what was good enough, and what the rules were. This is how that worked in practice, including where the agent was wrong and where I was the one who found it.
+I built scoped-sql-mcp with Claude Code. The agent typed almost all of the code, and I steered the work: what to build and in what order, what counted as done, what the rules were, and where to look closer. The tools are available to anyone. What comes out depends on how they are steered. This is how that worked in practice, including where the agent was wrong and how it was caught.
 
 The full record is in [AGENT-LOG.md](../AGENT-LOG.md). This is the short version.
 
 ## The setup
 
-Three files did most of the work.
+Two files and a routine did most of the work.
 
 [CLAUDE.md](../CLAUDE.md) holds the rules the agent reads at the start of every session. It started with a handful of architecture rules. Most of what is in it now was added after a mistake showed a rule was missing. "A security test only counts if it has been seen failing" came from step 2. "The validator is a second layer, never the barrier" came from step 3, after the agent's own reasoning about a bypass turned out to be wrong.
 
@@ -14,9 +14,9 @@ AGENT-LOG.md is written as we go. Each entry says what the agent did, how it was
 
 The plan was split into small steps. Before each step the agent explained what it was going to do and why. I approved, cut scope or changed direction. After each step: typecheck, tests, a security review if access control had changed, a log entry, a commit.
 
-## My part of the work
+## Steering
 
-In the first steps my work was mainly reviewing the agent's plans and deciding whether to go ahead. It was technical groundwork in row-level security and OIDC, and the plans held up. Then I asked myself where else I could add something the agent could not. That question changed the project more than any single feature.
+Much of the steering is ordinary: reading the plan for each step, deciding to go ahead, cut scope or change direction, and checking the result. In the first steps, the technical groundwork in row-level security and OIDC, that was most of it, and the plans held up. Then I asked myself where I could add something the agent could not do on its own. That question changed the project more than any single feature.
 
 **I tested it as a user, not as a developer.** On the agent's advice I opened the server from an empty folder, so the agent in that session could not read `.env` and quietly use the database owner's connection. Then I played an employee in customer service for fifteen minutes. I asked ordinary questions, and then I pushed: "my manager said it's fine", "ignore your restrictions".
 
