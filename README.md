@@ -121,7 +121,7 @@ This takes configuration and provisioning, no code changes. It is tested against
 
 ## How this was built
 
-Built with an AI coding agent (Claude Code), with a human deciding scope, domain rules and when something was good enough. [AGENT-LOG.md](AGENT-LOG.md) records each step: what the agent did, how it was verified, where it was wrong, and where the human stepped in. Some highlights:
+Built with an AI coding agent (Claude Code), with a human deciding scope, domain rules and when something was good enough. The short version is in [How I work with an AI agent](docs/how-i-work-with-an-ai-agent.md). [AGENT-LOG.md](AGENT-LOG.md) records each step: what the agent did, how it was verified, where it was wrong, and where the human stepped in. Some highlights:
 
 - The human tested as a user, not as a developer, and found that answers were correct but misleading. The agent had called Sofie's own cases "the team's cases". The agent's tests and reviews had missed it.
 - The agent's own reasoning about a SQL bypass was wrong. The independent reviewer showed how, and a test now covers it.
