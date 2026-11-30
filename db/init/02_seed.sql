@@ -15,8 +15,9 @@ insert into teams (name, region) values
   ('Kundeservice Vest', 'Vest'),
   ('Erhverv',           'Hele landet');
 
-insert into employees (username, full_name, email, role, team_id)
-select e.username, e.full_name, e.username || '@example.com', e.role, t.id
+-- login_id = username: in the Keycloak test realm the token carries the username.
+insert into employees (username, login_id, full_name, email, role, team_id)
+select e.username, e.username, e.full_name, e.username || '@example.com', e.role, t.id
 from (values
   ( 1, 'karen.vinther',    'Karen Vinther',    'team_lead', 'Kundeservice Øst'),
   ( 2, 'ali.hassan',       'Ali Hassan',       'agent',     'Kundeservice Øst'),

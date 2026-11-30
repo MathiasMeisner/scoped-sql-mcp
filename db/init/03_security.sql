@@ -1,9 +1,10 @@
 -- Access control. Enforced by Postgres, not by the application or the prompt.
 --
 -- Identity: before running the agent's query, the MCP server sets the
--- transaction-local setting app.username (from the verified OIDC token).
+-- transaction-local setting app.username to the identity claim of the verified OIDC token.
+-- It is matched to employees.login_id (the username in Keycloak, the object id in Entra ID).
 -- All access below is derived from that single value.
--- Missing or unknown username means no rows anywhere (fail closed).
+-- Missing or unknown identity means no rows anywhere (fail closed).
 --
 -- Access matrix:
 --                                   agent                     team_lead   finance
@@ -23,17 +24,17 @@ revoke all on schema app from public;
 create function app.my_employee_id() returns int
 language sql stable security definer
 set search_path = pg_catalog, public
-as $$ select id from public.employees where username = current_setting('app.username', true) $$;
+as $$ select id from public.employees where login_id = current_setting('app.username', true) $$;
 
 create function app.my_role() returns text
 language sql stable security definer
 set search_path = pg_catalog, public
-as $$ select role from public.employees where username = current_setting('app.username', true) $$;
+as $$ select role from public.employees where login_id = current_setting('app.username', true) $$;
 
 create function app.my_team_id() returns int
 language sql stable security definer
 set search_path = pg_catalog, public
-as $$ select team_id from public.employees where username = current_setting('app.username', true) $$;
+as $$ select team_id from public.employees where login_id = current_setting('app.username', true) $$;
 
 -- Row-level security ---------------------------------------------------------------------
 -- Helpers are wrapped in (select ...) so they are evaluated once per query, not per row.

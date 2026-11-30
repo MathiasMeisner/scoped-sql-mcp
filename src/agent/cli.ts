@@ -18,10 +18,15 @@ const clientId = process.env["OIDC_CLIENT_ID"] ?? "scoped-cli";
 const mcpUrl = process.env["MCP_URL"] ?? `http://localhost:${process.env["HTTP_PORT"] ?? 3100}/mcp`;
 
 console.log("Opening the browser to log in...");
-const tokens = await browserLogin(issuer, clientId, (url) => {
-  console.log(`If no browser opens, go to:\n${url}\n`);
-  openBrowser(url);
-});
+const tokens = await browserLogin(
+  issuer,
+  clientId,
+  (url) => {
+    console.log(`If no browser opens, go to:\n${url}\n`);
+    openBrowser(url);
+  },
+  process.env["OIDC_SCOPE"] ?? "openid",
+);
 // Display only. The server verifies the token itself and never trusts this program.
 const who = decodeJwt(tokens.access_token)["preferred_username"];
 console.log(`Logged in as ${String(who)}. Ask a question, or type "exit".\n`);

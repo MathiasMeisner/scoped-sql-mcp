@@ -13,13 +13,15 @@ comment on column teams.region is 'Geographic area the team covers: Øst (Zealan
 create table employees (
   id         int generated always as identity primary key,
   username   text not null unique,
+  login_id   text not null unique,
   full_name  text not null,
   email      text not null unique,
   role       text not null check (role in ('agent', 'team_lead', 'finance')),
   team_id    int references teams (id),
   check ((role = 'finance') = (team_id is null))
 );
-comment on table employees is 'Staff who use the system. username matches the login identity.';
+comment on table employees is 'Staff who use the system.';
+comment on column employees.login_id is 'The identity in the user''s access token (the claim set in OIDC_USERNAME_CLAIM). Keycloak test realm: the username. Entra ID: the user''s object id (oid), which never changes.';
 comment on column employees.role is 'agent = handles cases for own team; team_lead = leads a team; finance = invoicing and revenue, not in a team.';
 
 create table customers (

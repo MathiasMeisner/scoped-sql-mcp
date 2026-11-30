@@ -41,6 +41,9 @@ export async function browserLogin(
   issuer: string,
   clientId: string,
   open: (url: string) => void | Promise<void> = openBrowser,
+  // Keycloak adds the API audience with a mapper. Entra ID needs the API's scope here,
+  // e.g. "openid offline_access api://<api-client-id>/access_as_user".
+  scope = "openid",
 ): Promise<Tokens> {
   const { authorization_endpoint, token_endpoint } = await discover(issuer);
   const verifier = base64url(randomBytes(32));
@@ -73,7 +76,7 @@ export async function browserLogin(
       response_type: "code",
       client_id: clientId,
       redirect_uri: redirectUri,
-      scope: "openid",
+      scope,
       state,
       code_challenge: challenge,
       code_challenge_method: "S256",

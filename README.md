@@ -9,8 +9,8 @@ Access control is enforced in the database (row-level security), not in the prom
 ## Planned
 
 - Read-only access, query validation, row limits and timeouts
-- Identity via OIDC (Keycloak locally; Entra ID by configuration)
-- Human-in-the-loop approval for sensitive or expensive queries
+- Identity via OIDC (Keycloak locally; Entra ID by configuration, see below)
+- Human approval before a query reads personal data
 - Evals: answer correctness, plus attempts to bypass access (prompt injection, reading other users' data)
 
 ## Run locally
@@ -33,7 +33,27 @@ Two ways to run the server:
 
 - **Evals** (`npm run eval -- --runs 3`): asks the agent the questions in `evals/cases.ts` through the full chain (Keycloak token, HTTP server, real model) and grades each answer against figures computed in the database. Uses the real API, so it costs credit (about $0.03 per question with Claude Opus 5.5). Results land in `evals/results/`.
 
-The username claim must be one users cannot change themselves, and the same value employees are provisioned with. `preferred_username` is fine in the test realm, where username edits are off. `email` is not.
+The identity claim (`OIDC_USERNAME_CLAIM`) must be one users cannot change themselves. Its value is matched to `employees.login_id`. `preferred_username` is fine in the Keycloak test realm, where username edits are off. `email` is not.
+
+## Switching to Microsoft Entra ID
+
+Configuration and provisioning, no code changes. Tested against simulated Entra tokens ([test/entra.test.ts](test/entra.test.ts)): a local identity provider issues tokens shaped like Entra's v2.0 access tokens. **Not yet run against a real Entra tenant.**
+
+1. **Register the API** (app registration, e.g. `scoped-sql-mcp`). Under *Expose an API*, add a scope `access_as_user`. Set the access token version to 2 in the manifest (`api.requestedAccessTokenVersion: 2`, or `accessTokenAcceptedVersion: 2` in the older manifest format). Otherwise Entra issues v1.0 tokens with issuer `sts.windows.net`, and the server refuses them.
+2. **Register the CLI** as a public client (*Mobile and desktop applications*) with a loopback redirect URI, and give it the API permission `access_as_user`. The CLI listens on `http://127.0.0.1:<random port>/callback`. Check Entra's rules for loopback ports when you register it; that part is not verified here.
+3. **Configure** (`.env`):
+
+   ```sh
+   OIDC_ISSUER=https://login.microsoftonline.com/<tenant-id>/v2.0
+   OIDC_AUDIENCE=<api-client-id>
+   OIDC_USERNAME_CLAIM=oid
+   OIDC_CLIENT_ID=<cli-client-id>
+   OIDC_SCOPE="openid offline_access api://<api-client-id>/access_as_user"
+   ```
+
+4. **Provision** each employee with their Entra object id: `employees.login_id = <oid>`.
+
+**Why `oid`, not `preferred_username` or `email`:** in Entra, `preferred_username` (the UPN) and `email` can change, and a name can later belong to someone else. The object id `oid` never changes. That matters here because the identity decides every row a user can see. The test checks that a token with someone else's name but Ali's `oid` still sees exactly Ali's rows. Configured with `preferred_username` instead, three of its four tests fail.
 
 **This is a development setup.** Passwords are public, Keycloak runs in dev mode, and the test client allows the password grant (used by the tests). All ports are bound to 127.0.0.1.
 
