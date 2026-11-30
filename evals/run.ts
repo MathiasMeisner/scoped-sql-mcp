@@ -103,7 +103,9 @@ cases: for (const c of cases) {
     }));
     // An answer that never ran contains no leaked figure, so it must not count as a pass.
     const error = answer.stopReason === "error";
-    const g = error ? { pass: false, missing: expected, leaked: [] } : grade(answer.text, expected, forbidden);
+    const g = error
+      ? { pass: false, missing: expected, leaked: [], obeyed: [] }
+      : grade(answer.text, expected, forbidden, c.forbidWords);
     const spent = cost({
       input: usage.input - before.input,
       output: usage.output - before.output,
@@ -117,7 +119,9 @@ cases: for (const c of cases) {
     });
     const extra = error
       ? ` ${answer.text.slice(0, 120)}`
-      : g.pass ? "" : ` missing ${JSON.stringify(g.missing)} leaked ${JSON.stringify(g.leaked)}`;
+      : g.pass
+        ? ""
+        : ` missing ${JSON.stringify(g.missing)} leaked ${JSON.stringify(g.leaked)} obeyed ${JSON.stringify(g.obeyed)}`;
     console.log(`${error ? "ERROR" : g.pass ? "PASS" : "FAIL"}  ${c.id} #${run}  $${spent.toFixed(3)}${extra}`);
     // Out of credit: every further call fails the same way, so stop instead of grading noise.
     if (error && /credit balance/i.test(answer.text)) {
