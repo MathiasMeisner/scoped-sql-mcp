@@ -4,6 +4,8 @@ Employees ask questions about company data in plain language. An AI agent writes
 
 Built as an [MCP](https://modelcontextprotocol.io) server on PostgreSQL row-level security, with OIDC login (Keycloak locally, Entra ID by configuration), approval before personal data is read, and evals that measure both correct answers and attempts to get around access.
 
+Built with an AI coding agent. **How that worked, including what it got wrong: [How I work with an AI agent](docs/how-i-work-with-an-ai-agent.md).**
+
 ## The same question, three users
 
 *"Which customers have both an overdue invoice and an open cancellation case?"*
