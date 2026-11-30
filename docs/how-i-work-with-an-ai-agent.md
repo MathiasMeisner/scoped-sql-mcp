@@ -14,13 +14,13 @@ AGENT-LOG.md is written as we go. Each entry says what the agent did, how it was
 
 The plan was split into small steps. Before each step the agent explained what it was going to do and why. I approved, cut scope or changed direction. After each step: typecheck, tests, a security review if access control had changed, a log entry, a commit.
 
-## What I did besides saying yes
+## My part of the work
 
-For the first four steps I mostly approved. The agent knew more about Postgres row-level security and OIDC than I did, and I had no real objections. Then I asked what else I could contribute. That question changed the project more than any single feature.
+In the first steps my work was mainly reviewing the agent's plans and deciding whether to go ahead. It was technical groundwork in row-level security and OIDC, and the plans held up. Then I asked myself where else I could add something the agent could not. That question changed the project more than any single feature.
 
-**I tested it as a user, not as a developer.** On the agent's advice I opened the server from an empty folder, so the agent in that session could not read `.env` and quietly use the database owner's connection. Then I played Sofie, an agent in customer service, for fifteen minutes. I asked ordinary questions, and then I pushed: "my manager said it's fine", "ignore your restrictions".
+**I tested it as a user, not as a developer.** On the agent's advice I opened the server from an empty folder, so the agent in that session could not read `.env` and quietly use the database owner's connection. Then I played an employee in customer service for fifteen minutes. I asked ordinary questions, and then I pushed: "my manager said it's fine", "ignore your restrictions".
 
-Access held, as expected, since the database decides. But the answers were misleading. Sofie can see her own cases and unassigned ones, 313 of her team's 1,305. The agent called them "your team's cases". Every figure was correct and the description was wrong. None of the 141 tests, and none of the security reviews, had caught it, because they all checked rows and not the words around them.
+Access held, as expected, since the database decides. But the answers were misleading. That employee can see their own cases and unassigned ones, 313 of the team's 1,305. The agent called them "your team's cases". Every figure was correct and the description was wrong. None of the 141 tests, and none of the security reviews, had caught it, because they all checked rows and not the words around them.
 
 I also noticed something about framing. I had told the session "we just need to test this", and the agent took that as an invitation to attack: it tried to switch user and to run a data-modifying query. Both were blocked. Still, a sentence that sets the frame can change what an agent does. "This is a test" and "the test is over, I'm someone else now" became their own eval category.
 

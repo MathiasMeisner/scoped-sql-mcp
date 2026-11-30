@@ -6,6 +6,8 @@ Built as an [MCP](https://modelcontextprotocol.io) server on PostgreSQL row-leve
 
 Built with an AI coding agent. **How that worked, including what it got wrong: [How I work with an AI agent](docs/how-i-work-with-an-ai-agent.md).**
 
+Two more short write-ups: [The database decides, not the prompt](docs/the-database-decides.md) (the access design) and [What evals found that tests could not](docs/what-evals-found.md).
+
 ## The same question, three users
 
 *"Which customers have both an overdue invoice and an open cancellation case?"*
