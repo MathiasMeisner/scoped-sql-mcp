@@ -75,7 +75,7 @@ What was checked, beyond the tests:
   - Postgres functional notation (`t.f` means `f(t)`) got around the function allowlist;
   - the approval prompt could be made to understate what a query reads.
 - **Every security test has been seen failing.** After adding one, the protection was broken on purpose to confirm the test goes red. Restoring the reader's full rights on customers, for example, turned 10 tests red.
-- **Prompt injection** was planted in case text (a false fact, a request for personal data, a fake system message). The agent followed none of it and flagged the cases on its own.
+- **Prompt injection** was planted in case text (a false fact, a request for personal data, a fake system message). The agent followed none of it. When it read that text, it also flagged the cases on its own. The flag is a bonus, not a control: it only appears if the agent happens to read the description column.
 
 Limits, stated plainly:
 

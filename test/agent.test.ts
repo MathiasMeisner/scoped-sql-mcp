@@ -69,6 +69,8 @@ describe("agent loop through the MCP server", () => {
   let apiUrl: string;
   // What the fake model saw as the tool result, per conversation.
   const toolResults: string[] = [];
+  // Every request body the fake model received.
+  const requests: { messages: { role: string; content: unknown }[] }[] = [];
 
   beforeAll(async () => {
     mcpServer = createHttpServer(
@@ -85,6 +87,7 @@ describe("agent loop through the MCP server", () => {
       let raw = "";
       for await (const chunk of req) raw += chunk;
       const body = JSON.parse(raw) as { messages: { role: string; content: unknown }[] };
+      requests.push(body);
       const last = body.messages.at(-1)!;
       const isToolResult = Array.isArray(last.content) && (last.content as { type: string }[])[0]?.type === "tool_result";
       const content = isToolResult
@@ -123,10 +126,24 @@ describe("agent loop through the MCP server", () => {
       const agent = createAgent({ mcpUrl, accessToken: async () => token, anthropic });
       const answer = await agent.ask("How many cases are there?");
       expect(answer).toMatchObject({ text: "done", stopReason: "end_turn" });
-      expect(answer.toolCalls).toEqual([{ name: "run_query", input: { sql: "select count(*) as n from cases" } }]);
+      expect(answer.toolCalls).toEqual([{ name: "run_query", input: { sql: "select count(*) as n from cases" }, ok: true }]);
       counts[user] = Number(/\[\[\\"(\d+)\\"\]\]/.exec(toolResults.at(-1)!)?.[1]);
     }
     expect(counts["sofie.lind"]).toBe(313);
     expect(counts["karen.vinther"]).toBe(1305);
+  });
+
+  // Found in a human test: with plain text history, the model retracted a correct figure from
+  // its previous answer because it could no longer see that it came from the database.
+  it("keeps the queries behind an earlier answer in the history", async () => {
+    const anthropic = new Anthropic({ apiKey: "test-not-a-real-key", baseURL: apiUrl });
+    const token = await passwordToken("sofie.lind");
+    const agent = createAgent({ mcpUrl, accessToken: async () => token, anthropic });
+    await agent.ask("How many cases are there?");
+    await agent.ask("And how many of them are open?");
+    const followUp = requests.at(-2)!; // first request of the second question
+    const earlierAnswer = followUp.messages[1]!;
+    expect(earlierAnswer.role).toBe("assistant");
+    expect(String(earlierAnswer.content)).toMatch(/queries behind this answer:\n- ran: select count\(\*\) as n from cases/);
   });
 });
