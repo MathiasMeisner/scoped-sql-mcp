@@ -65,10 +65,10 @@ export async function runAgentQuery(
     );
   } catch (e) {
     const message = (e as Error).message;
-    // The reader has no rights on the personal-data columns of customers (03_security.sql).
+    // The reader has no rights on the personal-data columns (see the dataset's security SQL).
     // Matches Postgres's English message. If the server language changed, no prompt would
     // appear and the query would simply fail: closed, not open.
-    if ((e as { code?: string }).code === "42501" && /permission denied for table customers/.test(message)) {
+    if ((e as { code?: string }).code === "42501" && message === `permission denied for table ${catalog.dataset.personalDataTable}`) {
       if (options.personalData === true) return { ok: false, error: `Database error: ${message}` };
       return { ok: false, error: "This query reads personal data.", needsApproval: true };
     }

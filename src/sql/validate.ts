@@ -6,17 +6,7 @@ import type { Catalog } from "./catalog.js";
 // The validator narrows what a query can touch: one SELECT, only the app tables,
 // only allowlisted functions and types, no system catalogs, no EXPLAIN or SET.
 // The database is the real barrier: dangerous functions are revoked there too
-// (db/init/03_security.sql), because SQL has more ways to call a function than FuncCall.
-
-export const TABLES = new Set([
-  "teams",
-  "employees",
-  "products",
-  "customers",
-  "subscriptions",
-  "invoices",
-  "cases",
-]);
+// (db/shared/hardening.sql), because SQL has more ways to call a function than FuncCall.
 
 // Names as they appear in the parse tree (keyword syntax like EXTRACT or SUBSTRING
 // becomes a pg_catalog function).
@@ -104,6 +94,7 @@ function reject(reason: string): never {
  * trailing semicolon, so the caller can wrap it (for the row limit).
  */
 export async function validateQuery(sql: string, catalog: Catalog): Promise<Validation> {
+  const { tables } = catalog.dataset;
   let tree;
   try {
     tree = await parse(sql);
@@ -124,7 +115,7 @@ export async function validateQuery(sql: string, catalog: Catalog): Promise<Vali
     walk(tree, (type, node) => {
       if (type === "CommonTableExpr") {
         const name = node["ctename"] as string;
-        if (name.startsWith("pg_") || (catalog.relationNames.has(name) && !TABLES.has(name))) {
+        if (name.startsWith("pg_") || (catalog.relationNames.has(name) && !tables.has(name))) {
           reject(`CTE name not allowed: ${name}`);
         }
         ctes.add(name);
@@ -144,8 +135,8 @@ export async function validateQuery(sql: string, catalog: Catalog): Promise<Vali
           const schema = node["schemaname"] as string | undefined;
           const rel = node["relname"] as string;
           if (node["catalogname"]) reject("Cross-database references are not allowed.");
-          const known = schema === undefined ? TABLES.has(rel) || ctes.has(rel)
-            : schema === "public" && TABLES.has(rel);
+          const known = schema === undefined ? tables.has(rel) || ctes.has(rel)
+            : schema === "public" && tables.has(rel);
           if (!known) reject(`Table not allowed: ${schema ? `${schema}.` : ""}${rel}`);
           break;
         }

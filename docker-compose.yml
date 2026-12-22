@@ -11,6 +11,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/shared:/db/shared:ro
+      - ./db/municipality:/db/municipality:ro
     healthcheck:
       # TCP, not the socket: during init scripts Postgres runs a temporary socket-only server,
       # and a socket check would report healthy before seeding is done.

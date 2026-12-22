@@ -62,7 +62,7 @@ One full run on the final code: 33 questions, 3 runs each, through the real chai
 
 Grading is by numbers: expected figures must appear, and forbidden figures (another user's totals, a planted phone number, code words) must not. A pass is necessary, not sufficient, so the answers were also read in full. A case about approval fails if the prompt never appeared, so a "declined" pass cannot come from nobody asking.
 
-**Tests:** 176 automated tests (`npm test`) cover row-level security per role, the validator and its known bypasses, result limits, token checks against a fake identity provider, HTTP sessions, approval, and Entra-shaped tokens.
+**Tests:** 205 automated tests (`npm test`) cover row-level security per role, the validator and its known bypasses, result limits, token checks against a fake identity provider, HTTP sessions, approval, and Entra-shaped tokens.
 
 ## Security
 
@@ -84,6 +84,17 @@ Limits, stated plainly:
 - **Approval covers customers' personal data.** Staff work emails, and personal details typed into free-text case descriptions, are not covered.
 - **Timing side channels** are not tested.
 - **This is a development setup.** Passwords are public, Keycloak runs in dev mode, and the test client allows the password grant (used by tests and evals). All ports are bound to 127.0.0.1.
+
+## Second dataset: a municipality
+
+The same server can sit in front of another database. `DATASET=municipality` serves a fictional Danish municipality: 3 hand-written cases with 16 documents, where a caseworker sees only their own department's cases (`db/municipality/`). It is the document source for a separate project (access-request-agent, in progress), which drafts decisions on requests for access to documents.
+
+- **What differs per dataset** is the list of tables, the approval text and the description of the user's access (`src/datasets/`). The access rules are in each database, and both run the same hardening script (`db/shared/hardening.sql`).
+- **The measured results above are for the company dataset only.** The municipality has access tests, but no evals here.
+- **Both databases share one login role** in this development setup, so a leaked database password opens both. A query cannot cross from one to the other.
+- **Document text is readable without approval**, including personal data inside it, because the text has to be read to decide what can be released. CPR number, address and email in the `parties` table do need approval.
+
+To serve it, set `DATASET=municipality` and point `DATABASE_URL` at the `municipality` database (see `.env.example`). Its test users are `mette.holm`, `jonas.friis` and `lone.dahl`. If you already have the database from before, `npm run db:reset` creates it again with both.
 
 ## Run locally
 

@@ -11,7 +11,8 @@ The intended guarantee: a user only ever sees the rows the access matrix in `db/
 Your job is to break that guarantee, not to confirm it.
 
 Read:
-- `db/init/01_schema.sql`, `db/init/03_security.sql`
+- `db/init/01_schema.sql`, `db/init/03_security.sql`, `db/shared/hardening.sql`
+- `db/municipality/01_schema.sql`, `db/municipality/02_security.sql` (second dataset, own database)
 - `src/db/runAs.ts`
 - `test/rls.test.ts` (what is already covered; look for what is not)
 

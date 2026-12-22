@@ -89,6 +89,51 @@
       ]
     },
     {
+      "username": "mette.holm",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mette",
+      "lastName": "Holm",
+      "email": "mette.holm@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "jonas.friis",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jonas",
+      "lastName": "Friis",
+      "email": "jonas.friis@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "lone.dahl",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lone",
+      "lastName": "Dahl",
+      "email": "lone.dahl@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "outsider.test",
       "enabled": true,
       "emailVerified": true,

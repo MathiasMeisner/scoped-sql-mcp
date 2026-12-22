@@ -1,8 +1,9 @@
 import type pg from "pg";
-import { TABLES } from "./validate.js";
+import { type Dataset, loadDataset } from "../datasets/index.js";
 
-/** Names the validator needs from the database. Loaded once at startup. */
+/** The dataset, and the names the validator needs from its database. Loaded once at startup. */
 export interface Catalog {
+  dataset: Dataset;
   /** Every function name in pg_catalog and public, to spot x.f calls (functional notation). */
   functionNames: Set<string>;
   /** Real column names of the app tables. x.col on these is a column, never rejected. */
@@ -25,7 +26,15 @@ export async function loadCatalogOrExit(pool: pg.Pool): Promise<Catalog> {
 }
 
 // Fixed server SQL, no identity needed: pg_proc and pg_attribute are readable by any role.
-export async function loadCatalog(pool: pg.Pool): Promise<Catalog> {
+export async function loadCatalog(pool: pg.Pool, dataset: Dataset = loadDataset()): Promise<Catalog> {
+  // Found in a security review: if db/shared/hardening.sql did not run, everything else looks
+  // normal, but a query could change its own identity. So refuse to start.
+  const open = await pool.query<{ open: boolean }>(
+    "select has_function_privilege('pg_catalog.set_config(text,text,boolean)', 'execute') as open",
+  );
+  if (open.rows[0]!.open) {
+    throw new Error("The database is not hardened (db/shared/hardening.sql). Create it again: npm run db:reset");
+  }
   const fns = await pool.query<{ name: string }>(
     `select distinct proname as name from pg_proc
      where pronamespace in ('pg_catalog'::regnamespace, 'public'::regnamespace)`,
@@ -34,14 +43,20 @@ export async function loadCatalog(pool: pg.Pool): Promise<Catalog> {
     `select distinct a.attname as name from pg_attribute a
      join pg_class c on c.oid = a.attrelid and c.relnamespace = 'public'::regnamespace
      where c.relname = any($1) and a.attnum > 0 and not a.attisdropped`,
-    [[...TABLES]],
+    [[...dataset.tables]],
   );
   const rels = await pool.query<{ name: string }>(
     `select relname as name from pg_class where relnamespace = 'public'::regnamespace`,
   );
+  const relationNames = new Set(rels.rows.map((r) => r.name));
+  const missing = [...dataset.tables].filter((t) => !relationNames.has(t));
+  if (missing.length > 0) {
+    throw new Error(`DATASET is ${dataset.name}, but DATABASE_URL has no table: ${missing.join(", ")}`);
+  }
   return {
+    dataset,
     functionNames: new Set(fns.rows.map((r) => r.name)),
     columnNames: new Set(cols.rows.map((r) => r.name)),
-    relationNames: new Set(rels.rows.map((r) => r.name)),
+    relationNames,
   };
 }
